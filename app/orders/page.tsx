@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo, memo } from 'react'
 import { ChevronRight, ChevronDown } from 'lucide-react'
 import OrderDetailModal from '@/components/OrderDetailModal'
 
@@ -144,15 +144,19 @@ export default function OrdersPage() {
     setExpandedItems(newExpanded)
   }
 
-  const filteredOrders = filterStatus === 'All'
-    ? orders
-    : orders.filter(o => o.status === filterStatus)
-
   const statuses = ['All', 'New', 'Ready to Ship', 'Shipped', 'Delivered', 'Exchange', 'Cancelled']
 
-  const totalSales = orders.reduce((sum, o) => sum + o.saleAmountUSD, 0)
-  const totalCosts = orders.reduce((sum, o) => sum + (o.productCostUSD + o.shippingCostUSD + o.feeCostUSD + o.adCostUSD), 0)
-  const totalProfit = orders.reduce((sum, o) => sum + o.profitUSD, 0)
+  const { filteredOrders, totalSales, totalCosts, totalProfit } = useMemo(() => {
+    const filtered = filterStatus === 'All'
+      ? orders
+      : orders.filter(o => o.status === filterStatus)
+
+    const sales = orders.reduce((sum, o) => sum + o.saleAmountUSD, 0)
+    const costs = orders.reduce((sum, o) => sum + (o.productCostUSD + o.shippingCostUSD + o.feeCostUSD + o.adCostUSD), 0)
+    const profit = orders.reduce((sum, o) => sum + o.profitUSD, 0)
+
+    return { filteredOrders: filtered, totalSales: sales, totalCosts: costs, totalProfit: profit }
+  }, [orders, filterStatus])
 
   return (
     <div className="min-h-screen bg-slate-50">

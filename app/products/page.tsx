@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
@@ -251,21 +251,27 @@ export default function ProductsPage() {
       </div>
 
       {/* Stats Footer */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-        <div className="card">
-          <div className="stat-label">Total SKUs</div>
-          <div className="stat-value text-kursto-primary">{products.length}</div>
-        </div>
-        <div className="card">
-          <div className="stat-label">Avg Profit per Item</div>
-          <div className="stat-value text-profit">
-            ${(products.reduce((sum, p) => {
+      {useMemo(() => {
+        const avgProfit = products.length > 0
+          ? products.reduce((sum, p) => {
               const cost = p.buyPriceINR / EXCHANGE_RATE + p.extraCostUSD
               return sum + (p.sellingPriceUSD - cost)
-            }, 0) / products.length).toFixed(2)}
+            }, 0) / products.length
+          : 0
+
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+            <div className="card">
+              <div className="stat-label">Total SKUs</div>
+              <div className="stat-value text-kursto-primary">{products.length}</div>
+            </div>
+            <div className="card">
+              <div className="stat-label">Avg Profit per Item</div>
+              <div className="stat-value text-profit">${avgProfit.toFixed(2)}</div>
+            </div>
           </div>
-        </div>
-      </div>
+        )
+      }, [products])}
 
       {/* Edit Product Modal */}
       {editingProduct && (

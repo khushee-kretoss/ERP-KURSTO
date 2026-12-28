@@ -1,12 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, Suspense, lazy, memo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StatCard from '@/components/StatCard'
-import SalesChart from '@/components/SalesChart'
-import TopProducts from '@/components/TopProducts'
-import OrdersToShip from '@/components/OrdersToShip'
-import LowStock from '@/components/LowStock'
+import dynamic from 'next/dynamic'
+
+const SalesChart = dynamic(() => import('@/components/SalesChart'), { loading: () => <div className="h-80 bg-slate-100 rounded-lg animate-pulse" /> })
+const TopProducts = dynamic(() => import('@/components/TopProducts'), { loading: () => <div className="h-80 bg-slate-100 rounded-lg animate-pulse" /> })
+const OrdersToShip = dynamic(() => import('@/components/OrdersToShip'), { loading: () => <div className="h-96 bg-slate-100 rounded-lg animate-pulse" /> })
+const LowStock = dynamic(() => import('@/components/LowStock'), { loading: () => <div className="h-80 bg-slate-100 rounded-lg animate-pulse" /> })
 
 const mockData = {
   currentMonth: {
