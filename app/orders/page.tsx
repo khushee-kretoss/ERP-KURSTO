@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, ChevronDown } from 'lucide-react'
 import OrderDetailModal from '@/components/OrderDetailModal'
 
 interface Order {
@@ -116,6 +116,33 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>(mockOrders)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('All')
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
+
+  const getBaseProductName = (name: string) => {
+    return name.split(/\s*\(.*\)\s*$/)[0].trim()
+  }
+
+  const groupItemsByProduct = (items: Array<{ name: string; qty: number; price: number }>) => {
+    const grouped: Record<string, Array<{ name: string; qty: number; price: number }>> = {}
+    items.forEach(item => {
+      const baseName = getBaseProductName(item.name)
+      if (!grouped[baseName]) grouped[baseName] = []
+      grouped[baseName].push(item)
+    })
+    return Object.entries(grouped).map(([baseName, variants]) => ({
+      baseName,
+      variants,
+      totalQty: variants.reduce((sum, v) => sum + v.qty, 0),
+    }))
+  }
+
+  const toggleExpanded = (e: React.MouseEvent, key: string) => {
+    e.stopPropagation()
+    const newExpanded = new Set(expandedItems)
+    if (newExpanded.has(key)) newExpanded.delete(key)
+    else newExpanded.add(key)
+    setExpandedItems(newExpanded)
+  }
 
   const filteredOrders = filterStatus === 'All'
     ? orders
@@ -222,11 +249,48 @@ export default function OrdersPage() {
 
                   {/* Items */}
                   <div className="mb-3 pb-3 border-b border-gray-200">
-                    <div className="text-xs text-gray-500 font-semibold mb-1">Items</div>
-                    <div className="text-sm text-gray-700">
-                      {order.items.length === 1
-                        ? `${order.items[0].qty}x ${order.items[0].name}`
-                        : `${order.items.length} items`}
+                    <div className="text-xs text-gray-500 font-semibold mb-2">Items</div>
+                    <div className="space-y-2">
+                      {groupItemsByProduct(order.items).map((group, idx) => {
+                        const isExpanded = expandedItems.has(`${order.id}-${idx}`)
+                        const hasVariants = group.variants.length > 1
+
+                        return (
+                          <div key={idx}>
+                            {hasVariants ? (
+                              <button
+                                onClick={(e) => toggleExpanded(e, `${order.id}-${idx}`)}
+                                className="w-full text-left flex items-center gap-2 hover:bg-gray-50 px-2 py-1 rounded transition-colors"
+                              >
+                                <div className="text-xs text-gray-500">
+                                  {isExpanded ? (
+                                    <ChevronDown className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                  )}
+                                </div>
+                                <div className="text-sm text-gray-700">
+                                  {group.totalQty}x {group.baseName}
+                                </div>
+                              </button>
+                            ) : (
+                              <div className="text-sm text-gray-700 px-2 py-1">
+                                {group.variants[0].qty}x {group.baseName}
+                              </div>
+                            )}
+
+                            {isExpanded && hasVariants && (
+                              <div className="ml-4 mt-1 space-y-1 border-l border-gray-200 pl-2">
+                                {group.variants.map((variant, vIdx) => (
+                                  <div key={vIdx} className="text-xs text-gray-600">
+                                    {variant.qty}x {variant.name.includes('(') ? variant.name.match(/\((.*?)\)/)?.[1] : 'Standard'}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
 
