@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fetchShopifyData, getOrdersQuery } from '@/lib/shopify'
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN
     const shopifyShop = process.env.SHOPIFY_SHOP
