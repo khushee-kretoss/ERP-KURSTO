@@ -46,12 +46,12 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-kursto-light">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div className="px-4 py-4 md:px-8 md:py-6">
           <h1 className="text-2xl md:text-3xl font-bold text-kursto-text mb-1">Settings</h1>
-          <p className="text-xs md:text-sm text-gray-500">Configure your KURSTO business settings</p>
+          <p className="text-xs md:text-sm text-slate-500">Configure your KURSTO business settings</p>
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export default function SettingsPage() {
         )}
 
         {/* Business Details Section */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6 mb-6">
+        <div className="bg-white rounded-lg border border-slate-200 p-4 md:p-6 mb-6 shadow-sm">
           <h2 className="text-lg md:text-xl font-bold text-kursto-text mb-4">Business Details</h2>
           <div className="space-y-4">
             {/* Business Name */}
@@ -75,9 +75,9 @@ export default function SettingsPage() {
                 type="text"
                 value={settings.businessName}
                 onChange={(e) => handleChange('businessName', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-brown text-sm"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1">Your official business name</p>
+              <p className="text-xs text-slate-500 mt-1">Your official business name</p>
             </div>
 
             {/* Email */}
@@ -87,7 +87,7 @@ export default function SettingsPage() {
                 type="email"
                 value={settings.businessEmail}
                 onChange={(e) => handleChange('businessEmail', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-brown text-sm"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Email customers see on invoices and receipts</p>
             </div>
@@ -99,7 +99,7 @@ export default function SettingsPage() {
                 type="tel"
                 value={settings.businessPhone}
                 onChange={(e) => handleChange('businessPhone', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-brown text-sm"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Phone number for customer support</p>
             </div>
@@ -121,7 +121,7 @@ export default function SettingsPage() {
                   step="0.1"
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-brown text-sm"
                 />
-                <span className="px-3 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700">1 USD = {settings.exchangeRateUSD2INR} INR</span>
+                <span className="px-3 py-2 bg-slate-100 rounded-lg text-sm font-medium text-slate-700">1 USD = {settings.exchangeRateUSD2INR} INR</span>
               </div>
               <p className="text-xs text-gray-500 mt-1">Updated exchange rate for pricing calculations</p>
             </div>
@@ -183,7 +183,7 @@ export default function SettingsPage() {
               <select
                 value={settings.emailProvider}
                 onChange={(e) => handleChange('emailProvider', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-brown text-sm"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
               >
                 <option value="resend">Resend (Recommended)</option>
                 <option value="smtp">SMTP (Custom)</option>
@@ -214,10 +214,28 @@ export default function SettingsPage() {
         </div>
 
         {/* Info Box */}
-        <div className="bg-kursto-cream border border-kursto-gold/50 rounded-lg p-4 mb-6">
-          <p className="text-sm text-kursto-text">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+          <p className="text-sm text-amber-900">
             <strong>🔒 Security:</strong> API keys are encrypted and never shared. Keep them confidential.
           </p>
+        </div>
+
+        {/* Shopify Sync Section */}
+        <div className="bg-white rounded-lg border border-slate-200 p-4 md:p-6 mb-6 shadow-sm">
+          <h2 className="text-lg md:text-xl font-bold text-kursto-text mb-4">Shopify Sync</h2>
+          <div className="space-y-4">
+            {settings.shopifyToken ? (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <p className="text-sm text-green-800 font-medium">✓ Connected to Shopify</p>
+                <p className="text-xs text-green-700 mt-1">Products and orders will sync automatically</p>
+              </div>
+            ) : (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p className="text-sm text-blue-900 font-medium">📦 Not Connected</p>
+                <p className="text-xs text-blue-800 mt-1">Add your Shopify token above and save to enable automatic product and order syncing</p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Save Button */}

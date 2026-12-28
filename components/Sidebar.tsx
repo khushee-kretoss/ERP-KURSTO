@@ -9,6 +9,7 @@ import {
   DollarSign,
   Mail,
   Settings,
+  LogOut,
 } from 'lucide-react'
 
 const navigation = [
@@ -54,8 +55,18 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-slate-200 text-xs text-slate-500">
-        <p>KURSTO v0.1</p>
+      <div className="p-4 border-t border-slate-200 space-y-3">
+        <button
+          onClick={() => {
+            localStorage.removeItem('auth_token')
+            window.location.href = '/'
+          }}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-all font-medium text-sm"
+        >
+          <LogOut className="w-5 h-5" />
+          <span>Logout</span>
+        </button>
+        <p className="text-xs text-slate-500 text-center">KURSTO v0.1</p>
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Upload } from 'lucide-react'
+import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 
@@ -102,6 +102,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>(mockProducts)
   const [showModal, setShowModal] = useState(false)
   const [showImport, setShowImport] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
 
   const calculateBuyCostUSD = (buyPriceINR: number, extraCostUSD: number) => {
     return buyPriceINR / EXCHANGE_RATE + extraCostUSD
@@ -134,13 +135,22 @@ export default function ProductsPage() {
     setShowImport(false)
   }
 
+  const handleEditProduct = (updatedProduct: Product) => {
+    setProducts(products.map(p => p.id === updatedProduct.id ? updatedProduct : p))
+    setEditingProduct(null)
+  }
+
+  const handleDeleteProduct = (productId: string) => {
+    setProducts(products.filter(p => p.id !== productId))
+  }
+
   return (
     <div className="p-8">
       {/* Header */}
       <div className="flex justify-between items-start mb-6">
         <div>
           <h1 className="text-3xl font-bold text-kursto-text mb-2">Products</h1>
-          <p className="text-gray-500 text-sm">Manage your catalog, pricing, and inventory</p>
+          <p className="text-slate-500 text-sm">Manage your catalog, pricing, and inventory</p>
         </div>
         <div className="flex gap-3">
           <button
@@ -161,8 +171,8 @@ export default function ProductsPage() {
       </div>
 
       {/* Pricing Info */}
-      <div className="bg-kursto-cream border border-kursto-gold/50 rounded-lg p-4 mb-6">
-        <p className="text-sm text-kursto-text">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <p className="text-sm text-blue-900">
           <strong>Column Info:</strong> B2B Price (INR) is your cost from supplier. B2B + 18% GST shows the cost with tax applied. Profit is calculated as Kursto Selling Price minus cost in USD.
         </p>
       </div>
@@ -172,7 +182,7 @@ export default function ProductsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
+              <tr className="bg-slate-50 border-b border-slate-200">
                 <th className="table-th text-center">S.No.</th>
                 <th className="table-th">Product Name</th>
                 <th className="table-th">Size</th>
@@ -182,6 +192,7 @@ export default function ProductsPage() {
                 <th className="table-th text-right">Kursto Selling Price ($)</th>
                 <th className="table-th text-right">Profit ($)</th>
                 <th className="table-th text-center">Margin %</th>
+                <th className="table-th text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -196,13 +207,13 @@ export default function ProductsPage() {
                 return (
                   <tr
                     key={product.id}
-                    className={`border-b border-gray-200 hover:bg-gray-50 transition-colors ${
+                    className={`border-b border-slate-200 hover:bg-slate-50 transition-colors ${
                       isLoss ? 'bg-red-50' : ''
                     }`}
                   >
-                    <td className="table-td text-center text-gray-600 font-medium">{index + 1}</td>
+                    <td className="table-td text-center text-slate-600 font-medium">{index + 1}</td>
                     <td className="table-td font-semibold text-kursto-text">{product.name}</td>
-                    <td className="table-td text-gray-600">{product.size}</td>
+                    <td className="table-td text-slate-600">{product.size}</td>
                     <td className="table-td text-right font-medium">₹{product.buyPriceINR.toLocaleString()}</td>
                     <td className="table-td text-right font-medium">₹{b2bWithGstINR.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td className="table-td text-right font-semibold text-kursto-brown">${b2bWithGstUSD.toFixed(2)}</td>
@@ -212,6 +223,24 @@ export default function ProductsPage() {
                     </td>
                     <td className={`table-td text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>
                       {margin}%
+                    </td>
+                    <td className="table-td text-center">
+                      <div className="flex justify-center gap-2">
+                        <button
+                          onClick={() => setEditingProduct(product)}
+                          className="p-1 text-kursto-primary hover:bg-blue-50 rounded transition-colors"
+                          title="Edit product"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProduct(product.id)}
+                          className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          title="Delete product"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )
@@ -225,7 +254,7 @@ export default function ProductsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
         <div className="card">
           <div className="stat-label">Total SKUs</div>
-          <div className="stat-value text-kursto-brown">{products.length}</div>
+          <div className="stat-value text-kursto-primary">{products.length}</div>
         </div>
         <div className="card">
           <div className="stat-label">Avg Profit per Item</div>
@@ -237,6 +266,68 @@ export default function ProductsPage() {
           </div>
         </div>
       </div>
+
+      {/* Edit Product Modal */}
+      {editingProduct && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full">
+            <h2 className="text-xl font-bold text-kursto-text mb-4">Edit Product</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-kursto-text mb-2">Product Name</label>
+                <input
+                  type="text"
+                  defaultValue={editingProduct.name}
+                  onChange={(e) => setEditingProduct({...editingProduct, name: e.target.value})}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-kursto-text mb-2">Size</label>
+                <input
+                  type="text"
+                  defaultValue={editingProduct.size}
+                  onChange={(e) => setEditingProduct({...editingProduct, size: e.target.value})}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-kursto-text mb-2">B2B Price (INR)</label>
+                <input
+                  type="number"
+                  defaultValue={editingProduct.buyPriceINR}
+                  onChange={(e) => setEditingProduct({...editingProduct, buyPriceINR: parseFloat(e.target.value)})}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-kursto-text mb-2">Selling Price (USD)</label>
+                <input
+                  type="number"
+                  defaultValue={editingProduct.sellingPriceUSD}
+                  onChange={(e) => setEditingProduct({...editingProduct, sellingPriceUSD: parseFloat(e.target.value)})}
+                  step="0.01"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  onClick={() => handleEditProduct(editingProduct)}
+                  className="btn-primary flex-1"
+                >
+                  Save
+                </button>
+                <button
+                  onClick={() => setEditingProduct(null)}
+                  className="btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add Product Modal */}
       {showModal && (
