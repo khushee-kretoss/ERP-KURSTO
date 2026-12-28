@@ -116,33 +116,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>(mockOrders)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('All')
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
 
-  const getBaseProductName = (name: string) => {
-    return name.split(/\s*\(.*\)\s*$/)[0].trim()
-  }
-
-  const groupItemsByProduct = (items: Array<{ name: string; qty: number; price: number }>) => {
-    const grouped: Record<string, Array<{ name: string; qty: number; price: number }>> = {}
-    items.forEach(item => {
-      const baseName = getBaseProductName(item.name)
-      if (!grouped[baseName]) grouped[baseName] = []
-      grouped[baseName].push(item)
-    })
-    return Object.entries(grouped).map(([baseName, variants]) => ({
-      baseName,
-      variants,
-      totalQty: variants.reduce((sum, v) => sum + v.qty, 0),
-    }))
-  }
-
-  const toggleExpanded = (e: React.MouseEvent, key: string) => {
-    e.stopPropagation()
-    const newExpanded = new Set(expandedItems)
-    if (newExpanded.has(key)) newExpanded.delete(key)
-    else newExpanded.add(key)
-    setExpandedItems(newExpanded)
-  }
 
   const statuses = ['All', 'New', 'Ready to Ship', 'Shipped', 'Delivered', 'Exchange', 'Cancelled']
 
