@@ -1,0 +1,258 @@
+'use client'
+
+import { useState } from 'react'
+import { Plus, Upload } from 'lucide-react'
+import AddProductModal from '@/components/AddProductModal'
+import ImportSheetModal from '@/components/ImportSheetModal'
+
+const mockProducts = [
+  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72 },
+  { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
+  { id: '3', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', buyPriceINR: 504, extraCostUSD: 0, b2bPriceUSD: 6.43, gstPercent: 18, sellingPriceUSD: 14.43, compareAtPrice: 28.86 },
+  { id: '4', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '224264', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
+  { id: '5', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '320360', buyPriceINR: 810, extraCostUSD: 0, b2bPriceUSD: 10.34, gstPercent: 18, sellingPriceUSD: 18.34, compareAtPrice: 36.68 },
+  { id: '6', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '96130', buyPriceINR: 420, extraCostUSD: 0, b2bPriceUSD: 5.36, gstPercent: 18, sellingPriceUSD: 13.36, compareAtPrice: 26.72 },
+  { id: '7', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '128162', buyPriceINR: 495, extraCostUSD: 0, b2bPriceUSD: 6.32, gstPercent: 18, sellingPriceUSD: 14.32, compareAtPrice: 28.64 },
+  { id: '8', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '160194', buyPriceINR: 609, extraCostUSD: 0, b2bPriceUSD: 7.78, gstPercent: 18, sellingPriceUSD: 15.78, compareAtPrice: 31.56 },
+  { id: '9', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '228262', buyPriceINR: 780, extraCostUSD: 0, b2bPriceUSD: 9.96, gstPercent: 18, sellingPriceUSD: 17.96, compareAtPrice: 35.92 },
+  { id: '10', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '330364', buyPriceINR: 1050, extraCostUSD: 0, b2bPriceUSD: 13.41, gstPercent: 18, sellingPriceUSD: 21.41, compareAtPrice: 42.82 },
+  { id: '11', name: 'Azure Knurled Cabinet Handle', finish: 'Polished', size: '128160', buyPriceINR: 573, extraCostUSD: 0, b2bPriceUSD: 7.32, gstPercent: 18, sellingPriceUSD: 15.32, compareAtPrice: 30.64 },
+  { id: '12', name: 'Azure Knurled Cabinet Handle', finish: 'Polished', size: '160200', buyPriceINR: 648, extraCostUSD: 0, b2bPriceUSD: 8.27, gstPercent: 18, sellingPriceUSD: 16.27, compareAtPrice: 32.54 },
+  { id: '13', name: 'Azure Knurled Cabinet Handle', finish: 'Polished', size: '224260', buyPriceINR: 870, extraCostUSD: 0, b2bPriceUSD: 11.11, gstPercent: 18, sellingPriceUSD: 19.11, compareAtPrice: 38.22 },
+  { id: '14', name: 'Azure Knurled Cabinet Handle', finish: 'Polished', size: '320360', buyPriceINR: 1020, extraCostUSD: 0, b2bPriceUSD: 13.02, gstPercent: 18, sellingPriceUSD: 21.02, compareAtPrice: 42.04 },
+  { id: '15', name: 'Azure Knurled Cabinet Handle', finish: 'Polished', size: '384450', buyPriceINR: 1164, extraCostUSD: 0, b2bPriceUSD: 14.86, gstPercent: 18, sellingPriceUSD: 22.86, compareAtPrice: 45.72 },
+  { id: '16', name: 'Ignite Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', buyPriceINR: 495, extraCostUSD: 0, b2bPriceUSD: 6.32, gstPercent: 18, sellingPriceUSD: 14.32, compareAtPrice: 28.64 },
+  { id: '17', name: 'Ignite Linear Knurled Cabinet Handle', finish: 'Polished', size: '128160', buyPriceINR: 570, extraCostUSD: 0, b2bPriceUSD: 7.28, gstPercent: 18, sellingPriceUSD: 15.28, compareAtPrice: 30.56 },
+  { id: '18', name: 'Ignite Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', buyPriceINR: 720, extraCostUSD: 0, b2bPriceUSD: 9.19, gstPercent: 18, sellingPriceUSD: 17.19, compareAtPrice: 34.38 },
+  { id: '19', name: 'Ignite Linear Knurled Cabinet Handle', finish: 'Polished', size: '224260', buyPriceINR: 915, extraCostUSD: 0, b2bPriceUSD: 11.68, gstPercent: 18, sellingPriceUSD: 19.68, compareAtPrice: 39.36 },
+  { id: '20', name: 'Ignite Linear Knurled Cabinet Handle', finish: 'Polished', size: '320360', buyPriceINR: 1350, extraCostUSD: 0, b2bPriceUSD: 17.24, gstPercent: 18, sellingPriceUSD: 25.24, compareAtPrice: 50.48 },
+  { id: '21', name: 'Aris Linear Knurled Brass Cabinet Handle With Backplate', finish: 'Polished', size: '146166', buyPriceINR: 690, extraCostUSD: 0, b2bPriceUSD: 8.81, gstPercent: 18, sellingPriceUSD: 16.81, compareAtPrice: 33.62 },
+  { id: '22', name: 'Aris Linear Knurled Brass Cabinet Handle With Backplate', finish: 'Polished', size: '178198', buyPriceINR: 819, extraCostUSD: 0, b2bPriceUSD: 10.46, gstPercent: 18, sellingPriceUSD: 18.46, compareAtPrice: 36.92 },
+  { id: '23', name: 'Aris Linear Knurled Brass Cabinet Handle With Backplate', finish: 'Polished', size: '210230', buyPriceINR: 930, extraCostUSD: 0, b2bPriceUSD: 11.87, gstPercent: 18, sellingPriceUSD: 19.87, compareAtPrice: 39.74 },
+  { id: '24', name: 'Aris Linear Knurled Brass Cabinet Handle With Backplate', finish: 'Polished', size: '274294', buyPriceINR: 1170, extraCostUSD: 0, b2bPriceUSD: 14.94, gstPercent: 18, sellingPriceUSD: 22.94, compareAtPrice: 45.88 },
+  { id: '25', name: 'Aris Linear Knurled Brass Cabinet Handle With Backplate', finish: 'Polished', size: '370390', buyPriceINR: 1518, extraCostUSD: 0, b2bPriceUSD: 19.38, gstPercent: 18, sellingPriceUSD: 27.38, compareAtPrice: 54.76 },
+  { id: '26', name: 'Alpha Half Round Brass Cabinet Pull', finish: 'Polished', size: '5076', buyPriceINR: 369, extraCostUSD: 0, b2bPriceUSD: 4.71, gstPercent: 18, sellingPriceUSD: 12.71, compareAtPrice: 25.42 },
+  { id: '27', name: 'Alpha Half Round Brass Cabinet Pull', finish: 'Polished', size: '76102', buyPriceINR: 645, extraCostUSD: 0, b2bPriceUSD: 8.24, gstPercent: 18, sellingPriceUSD: 16.24, compareAtPrice: 32.48 },
+  { id: '28', name: 'Alpha Half Round Brass Cabinet Pull', finish: 'Polished', size: '102152', buyPriceINR: 1365, extraCostUSD: 0, b2bPriceUSD: 17.43, gstPercent: 18, sellingPriceUSD: 25.43, compareAtPrice: 50.86 },
+  { id: '29', name: 'Alpha Half Round Brass Cabinet Pull', finish: 'Polished', size: '203229', buyPriceINR: 4065, extraCostUSD: 0, b2bPriceUSD: 51.90, gstPercent: 18, sellingPriceUSD: 59.90, compareAtPrice: 119.80 },
+  { id: '30', name: 'Corbel Solid Brass Architectural Cabinet Pull', finish: 'Polished', size: 'Small Pull - 160206', buyPriceINR: 525, extraCostUSD: 0, b2bPriceUSD: 6.70, gstPercent: 18, sellingPriceUSD: 14.70, compareAtPrice: 29.40 },
+  { id: '31', name: 'Corbel Solid Brass Architectural Cabinet Pull', finish: 'Polished', size: 'Medium Pull - 192238', buyPriceINR: 588, extraCostUSD: 0, b2bPriceUSD: 7.51, gstPercent: 18, sellingPriceUSD: 15.51, compareAtPrice: 31.02 },
+  { id: '32', name: 'Corbel Solid Brass Architectural Cabinet Pull', finish: 'Polished', size: 'Large Pull - 224270', buyPriceINR: 657, extraCostUSD: 0, b2bPriceUSD: 8.39, gstPercent: 18, sellingPriceUSD: 16.39, compareAtPrice: 32.78 },
+  { id: '33', name: 'Corbel Solid Brass Architectural Cabinet Pull', finish: 'Polished', size: 'X - Large Pull - 256302', buyPriceINR: 714, extraCostUSD: 0, b2bPriceUSD: 9.12, gstPercent: 18, sellingPriceUSD: 17.12, compareAtPrice: 34.24 },
+  { id: '34', name: 'Meridian Knurled Cabinet Handle', finish: 'Polished', size: '96128', buyPriceINR: 510, extraCostUSD: 0, b2bPriceUSD: 6.51, gstPercent: 18, sellingPriceUSD: 14.51, compareAtPrice: 29.02 },
+  { id: '35', name: 'Meridian Knurled Cabinet Handle', finish: 'Polished', size: '128160', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
+  { id: '36', name: 'Meridian Knurled Cabinet Handle', finish: 'Polished', size: '160192', buyPriceINR: 735, extraCostUSD: 0, b2bPriceUSD: 9.38, gstPercent: 18, sellingPriceUSD: 17.38, compareAtPrice: 34.76 },
+  { id: '37', name: 'Kronos Knurled Cabinet Handle', finish: 'Polished', size: '96118', buyPriceINR: 564, extraCostUSD: 0, b2bPriceUSD: 7.20, gstPercent: 18, sellingPriceUSD: 15.20, compareAtPrice: 30.40 },
+  { id: '38', name: 'Kronos Knurled Cabinet Handle', finish: 'Polished', size: '128150', buyPriceINR: 654, extraCostUSD: 0, b2bPriceUSD: 8.35, gstPercent: 18, sellingPriceUSD: 16.35, compareAtPrice: 32.70 },
+  { id: '39', name: 'Kronos Knurled Cabinet Handle', finish: 'Polished', size: '192214', buyPriceINR: 885, extraCostUSD: 0, b2bPriceUSD: 11.30, gstPercent: 18, sellingPriceUSD: 19.30, compareAtPrice: 38.60 },
+  { id: '40', name: 'Ripple Knurled Cabinet Handle', finish: 'Polished', size: '96103', buyPriceINR: 369, extraCostUSD: 0, b2bPriceUSD: 4.71, gstPercent: 18, sellingPriceUSD: 12.71, compareAtPrice: 25.42 },
+  { id: '41', name: 'Ripple Knurled Cabinet Handle', finish: 'Polished', size: '128136', buyPriceINR: 456, extraCostUSD: 0, b2bPriceUSD: 5.82, gstPercent: 18, sellingPriceUSD: 13.82, compareAtPrice: 27.64 },
+  { id: '42', name: 'Ripple Knurled Cabinet Handle', finish: 'Polished', size: '203212', buyPriceINR: 660, extraCostUSD: 0, b2bPriceUSD: 8.43, gstPercent: 18, sellingPriceUSD: 16.43, compareAtPrice: 32.86 },
+  { id: '43', name: 'Horizon Knurled Brass Cabinet Handle', finish: 'Polished', size: '128160', buyPriceINR: 1110, extraCostUSD: 0, b2bPriceUSD: 14.17, gstPercent: 18, sellingPriceUSD: 22.17, compareAtPrice: 44.34 },
+  { id: '44', name: 'Horizon Knurled Brass Cabinet Handle', finish: 'Polished', size: '160200', buyPriceINR: 1260, extraCostUSD: 0, b2bPriceUSD: 16.09, gstPercent: 18, sellingPriceUSD: 24.09, compareAtPrice: 48.18 },
+  { id: '45', name: 'Horizon Knurled Brass Cabinet Handle', finish: 'Polished', size: '224260', buyPriceINR: 1710, extraCostUSD: 0, b2bPriceUSD: 21.83, gstPercent: 18, sellingPriceUSD: 29.83, compareAtPrice: 59.66 },
+  { id: '46', name: 'Horizon Knurled Brass Cabinet Handle', finish: 'Polished', size: '320360', buyPriceINR: 2310, extraCostUSD: 0, b2bPriceUSD: 29.49, gstPercent: 18, sellingPriceUSD: 37.49, compareAtPrice: 74.98 },
+  { id: '47', name: 'Horizon Knurled Brass Cabinet Handle', finish: 'Polished', size: '632670', buyPriceINR: 3300, extraCostUSD: 0, b2bPriceUSD: 42.13, gstPercent: 18, sellingPriceUSD: 50.13, compareAtPrice: 100.26 },
+  { id: '48', name: 'Canyon Knurled Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 174, extraCostUSD: 0, b2bPriceUSD: 2.22, gstPercent: 18, sellingPriceUSD: 10.22, compareAtPrice: 20.44 },
+  { id: '49', name: 'Azure Knurled Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 231, extraCostUSD: 0, b2bPriceUSD: 2.95, gstPercent: 18, sellingPriceUSD: 10.95, compareAtPrice: 21.90 },
+  { id: '50', name: 'Ignite Linear Knurled Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 210, extraCostUSD: 0, b2bPriceUSD: 2.68, gstPercent: 18, sellingPriceUSD: 10.68, compareAtPrice: 21.36 },
+  { id: '51', name: 'Aris Linear Knurled Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 150, extraCostUSD: 0, b2bPriceUSD: 1.92, gstPercent: 18, sellingPriceUSD: 9.92, compareAtPrice: 19.84 },
+  { id: '52', name: 'Meridian Knurled Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 210, extraCostUSD: 0, b2bPriceUSD: 2.68, gstPercent: 18, sellingPriceUSD: 10.68, compareAtPrice: 21.36 },
+  { id: '53', name: 'Aris Linear Knurled Brass Cylinder Knob With Backplate', finish: 'Polished', size: 'Standard', buyPriceINR: 456, extraCostUSD: 0, b2bPriceUSD: 5.82, gstPercent: 18, sellingPriceUSD: 13.82, compareAtPrice: 27.64 },
+  { id: '54', name: 'Aris Linear Knurled Brass Cabinet Knob With Backplate', finish: 'Polished', size: 'Standard', buyPriceINR: 474, extraCostUSD: 0, b2bPriceUSD: 6.05, gstPercent: 18, sellingPriceUSD: 14.05, compareAtPrice: 28.10 },
+  { id: '55', name: 'Vale Knurled Brass Cabinet Knob With Backplate', finish: 'Polished', size: 'Standard', buyPriceINR: 474, extraCostUSD: 0, b2bPriceUSD: 6.05, gstPercent: 18, sellingPriceUSD: 14.05, compareAtPrice: 28.10 },
+  { id: '56', name: 'Lumos Solid Brass Ball Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 225, extraCostUSD: 0, b2bPriceUSD: 2.87, gstPercent: 18, sellingPriceUSD: 10.87, compareAtPrice: 21.74 },
+  { id: '57', name: 'Aris Linear Knurled Round Brass Cabinet Knob 35mm', finish: 'Polished', size: '35mm', buyPriceINR: 462, extraCostUSD: 0, b2bPriceUSD: 5.90, gstPercent: 18, sellingPriceUSD: 13.90, compareAtPrice: 27.80 },
+  { id: '58', name: 'Meridian Knurled Brass Cylinder Knob With Backplate', finish: 'Polished', size: 'Standard', buyPriceINR: 456, extraCostUSD: 0, b2bPriceUSD: 5.82, gstPercent: 18, sellingPriceUSD: 13.82, compareAtPrice: 27.64 },
+  { id: '59', name: 'Flow Solid Brass Curve Cabinet T-Knob', finish: 'Polished', size: 'Standard', buyPriceINR: 315, extraCostUSD: 0, b2bPriceUSD: 4.02, gstPercent: 18, sellingPriceUSD: 12.02, compareAtPrice: 24.04 },
+  { id: '60', name: 'Bloom Edge Lip Pull Handle', finish: 'Polished', size: '2550', buyPriceINR: 75, extraCostUSD: 0, b2bPriceUSD: 0.96, gstPercent: 18, sellingPriceUSD: 8.96, compareAtPrice: 17.92 },
+  { id: '61', name: 'Bloom Edge Lip Pull Handle', finish: 'Polished', size: '76101', buyPriceINR: 150, extraCostUSD: 0, b2bPriceUSD: 1.92, gstPercent: 18, sellingPriceUSD: 9.92, compareAtPrice: 19.84 },
+  { id: '62', name: 'Bloom Edge Lip Pull Handle', finish: 'Polished', size: '127152', buyPriceINR: 225, extraCostUSD: 0, b2bPriceUSD: 2.87, gstPercent: 18, sellingPriceUSD: 10.87, compareAtPrice: 21.74 },
+  { id: '63', name: 'Bloom Edge Lip Pull Handle', finish: 'Polished', size: '177203', buyPriceINR: 300, extraCostUSD: 0, b2bPriceUSD: 3.83, gstPercent: 18, sellingPriceUSD: 11.83, compareAtPrice: 23.66 },
+  { id: '64', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '2550', buyPriceINR: 120, extraCostUSD: 0, b2bPriceUSD: 1.53, gstPercent: 18, sellingPriceUSD: 9.53, compareAtPrice: 19.06 },
+  { id: '65', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '5076', buyPriceINR: 174, extraCostUSD: 0, b2bPriceUSD: 2.22, gstPercent: 18, sellingPriceUSD: 10.22, compareAtPrice: 20.44 },
+  { id: '66', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '76101', buyPriceINR: 231, extraCostUSD: 0, b2bPriceUSD: 2.95, gstPercent: 18, sellingPriceUSD: 10.95, compareAtPrice: 21.90 },
+  { id: '67', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '101127', buyPriceINR: 285, extraCostUSD: 0, b2bPriceUSD: 3.64, gstPercent: 18, sellingPriceUSD: 11.64, compareAtPrice: 23.28 },
+  { id: '68', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '127152', buyPriceINR: 345, extraCostUSD: 0, b2bPriceUSD: 4.40, gstPercent: 18, sellingPriceUSD: 12.40, compareAtPrice: 24.80 },
+  { id: '69', name: 'Flux Lip Pull Handle', finish: 'Polished', size: '152178', buyPriceINR: 390, extraCostUSD: 0, b2bPriceUSD: 4.98, gstPercent: 18, sellingPriceUSD: 12.98, compareAtPrice: 25.96 },
+  { id: '70', name: 'Cresta Brass Curve Cabinet Pull', finish: 'Polished', size: 'Standard', buyPriceINR: 162, extraCostUSD: 0, b2bPriceUSD: 2.07, gstPercent: 18, sellingPriceUSD: 10.07, compareAtPrice: 20.14 },
+  { id: '71', name: 'Luma Linear Knurled Brass Toilet Paper Holder', finish: 'Polished', size: 'Standard', buyPriceINR: 735, extraCostUSD: 0, b2bPriceUSD: 9.38, gstPercent: 18, sellingPriceUSD: 17.38, compareAtPrice: 34.76 },
+  { id: '72', name: 'Luma Linear Knurled Brass Towel Holder', finish: 'Polished', size: 'Standard', buyPriceINR: 855, extraCostUSD: 0, b2bPriceUSD: 10.92, gstPercent: 18, sellingPriceUSD: 18.92, compareAtPrice: 37.84 },
+  { id: '73', name: 'Nova Knurled Brass Toilet Paper Holder', finish: 'Polished', size: 'Standard', buyPriceINR: 735, extraCostUSD: 0, b2bPriceUSD: 9.38, gstPercent: 18, sellingPriceUSD: 17.38, compareAtPrice: 34.76 },
+  { id: '74', name: 'Nova Knurled Brass Towel Holder', finish: 'Polished', size: 'Standard', buyPriceINR: 855, extraCostUSD: 0, b2bPriceUSD: 10.92, gstPercent: 18, sellingPriceUSD: 18.92, compareAtPrice: 37.84 },
+  { id: '75', name: 'Calen Brass Wall Hook', finish: 'Polished', size: 'Standard', buyPriceINR: 345, extraCostUSD: 0, b2bPriceUSD: 4.40, gstPercent: 18, sellingPriceUSD: 12.40, compareAtPrice: 24.80 },
+]
+
+const EXCHANGE_RATE = 88.5
+
+interface Product {
+  id: string
+  name: string
+  finish: string
+  size: string
+  buyPriceINR: number
+  extraCostUSD: number
+  b2bPriceUSD: number
+  gstPercent: number
+  sellingPriceUSD: number
+  compareAtPrice: number
+}
+
+export default function ProductsPage() {
+  const [products, setProducts] = useState<Product[]>(mockProducts)
+  const [showModal, setShowModal] = useState(false)
+  const [showImport, setShowImport] = useState(false)
+
+  const calculateBuyCostUSD = (buyPriceINR: number, extraCostUSD: number) => {
+    return buyPriceINR / EXCHANGE_RATE + extraCostUSD
+  }
+
+  const calculateProfit = (buyCostUSD: number, sellingPriceUSD: number) => {
+    return sellingPriceUSD - buyCostUSD
+  }
+
+  const calculateMargin = (profit: number, sellingPrice: number) => {
+    if (sellingPrice === 0) return 0
+    return ((profit / sellingPrice) * 100).toFixed(1)
+  }
+
+  const handleAddProduct = (newProduct: Omit<Product, 'id'>) => {
+    const product: Product = {
+      ...newProduct,
+      id: Date.now().toString(),
+    }
+    setProducts([...products, product])
+    setShowModal(false)
+  }
+
+  const handleImportProducts = (importedProducts: Omit<Product, 'id'>[]) => {
+    const productsWithIds = importedProducts.map((p) => ({
+      ...p,
+      id: Date.now().toString() + Math.random(),
+    }))
+    setProducts([...products, ...productsWithIds])
+    setShowImport(false)
+  }
+
+  return (
+    <div className="p-8">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-kursto-text mb-2">Products</h1>
+          <p className="text-gray-500 text-sm">Manage your catalog, pricing, and inventory</p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={() => setShowImport(true)}
+            className="btn-secondary flex items-center gap-2"
+          >
+            <Upload className="w-5 h-5" />
+            Import from Sheet
+          </button>
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus className="w-5 h-5" />
+            Add Product
+          </button>
+        </div>
+      </div>
+
+      {/* Pricing Info */}
+      <div className="bg-kursto-cream border border-kursto-gold/50 rounded-lg p-4 mb-6">
+        <p className="text-sm text-kursto-text">
+          <strong>Column Info:</strong> B2B Price (INR) is your cost from supplier. B2B + 18% GST shows the cost with tax applied. Profit is calculated as Kursto Selling Price minus cost in USD.
+        </p>
+      </div>
+
+      {/* Products Table */}
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                <th className="table-th text-center">S.No.</th>
+                <th className="table-th">Product Name</th>
+                <th className="table-th">Size</th>
+                <th className="table-th text-right">B2B Price (INR)</th>
+                <th className="table-th text-right">B2B + 18% GST (INR)</th>
+                <th className="table-th text-right">B2B + 18% GST ($)</th>
+                <th className="table-th text-right">Kursto Selling Price ($)</th>
+                <th className="table-th text-right">Profit ($)</th>
+                <th className="table-th text-center">Margin %</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((product, index) => {
+                const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
+                const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
+                const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
+                const profit = calculateProfit(buyCostUSD, product.sellingPriceUSD)
+                const margin = calculateMargin(profit, product.sellingPriceUSD)
+                const isLoss = profit < 0
+
+                return (
+                  <tr
+                    key={product.id}
+                    className={`border-b border-gray-200 hover:bg-gray-50 transition-colors ${
+                      isLoss ? 'bg-red-50' : ''
+                    }`}
+                  >
+                    <td className="table-td text-center text-gray-600 font-medium">{index + 1}</td>
+                    <td className="table-td font-semibold text-kursto-text">{product.name}</td>
+                    <td className="table-td text-gray-600">{product.size}</td>
+                    <td className="table-td text-right font-medium">₹{product.buyPriceINR.toLocaleString()}</td>
+                    <td className="table-td text-right font-medium">₹{b2bWithGstINR.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="table-td text-right font-semibold text-kursto-brown">${b2bWithGstUSD.toFixed(2)}</td>
+                    <td className="table-td text-right font-bold text-kursto-text">${product.sellingPriceUSD.toFixed(2)}</td>
+                    <td className={`table-td text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>
+                      ${profit.toFixed(2)}
+                    </td>
+                    <td className={`table-td text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>
+                      {margin}%
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Stats Footer */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div className="card">
+          <div className="stat-label">Total SKUs</div>
+          <div className="stat-value text-kursto-brown">{products.length}</div>
+        </div>
+        <div className="card">
+          <div className="stat-label">Avg Profit per Item</div>
+          <div className="stat-value text-profit">
+            ${(products.reduce((sum, p) => {
+              const cost = p.buyPriceINR / EXCHANGE_RATE + p.extraCostUSD
+              return sum + (p.sellingPriceUSD - cost)
+            }, 0) / products.length).toFixed(2)}
+          </div>
+        </div>
+      </div>
+
+      {/* Add Product Modal */}
+      {showModal && (
+        <AddProductModal
+          onClose={() => setShowModal(false)}
+          onAdd={handleAddProduct}
+        />
+      )}
+
+      {/* Import Sheet Modal */}
+      {showImport && (
+        <ImportSheetModal
+          onClose={() => setShowImport(false)}
+          onImport={handleImportProducts}
+        />
+      )}
+    </div>
+  )
+}

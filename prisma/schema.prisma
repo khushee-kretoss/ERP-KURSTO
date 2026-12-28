@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  name      String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Product {
+  id               String    @id @default(cuid())
+  name             String
+  finish           String?
+  size             String?
+  buyPriceINR      Decimal   @db.Decimal(10, 2)
+  extraCostUSD     Decimal   @default(0) @db.Decimal(10, 2)
+  sellingPriceUSD  Decimal   @db.Decimal(10, 2)
+  platform         String    @default("Shopify")
+  stock            Int       @default(0)
+  compareAtPrice   Decimal   @default(0) @db.Decimal(10, 2)
+  isSample         Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  orderItems       OrderItem[]
+  expenses         Expense[]
+
+  @@index([isSample])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  orderDate      DateTime    @default(now())
+  customerName   String
+  customerEmail  String?
+  saleAmountUSD  Decimal     @db.Decimal(10, 2)
+  productCostUSD Decimal     @db.Decimal(10, 2)
+  shippingCostUSD Decimal    @default(0) @db.Decimal(10, 2)
+  feeCostUSD     Decimal     @default(0) @db.Decimal(10, 2)
+  adCostUSD      Decimal     @default(0) @db.Decimal(10, 2)
+  profitUSD      Decimal     @db.Decimal(10, 2)
+  status         String      @default("New")
+  isSample       Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  items          OrderItem[]
+
+  @@index([orderDate])
+  @@index([status])
+  @@index([isSample])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  priceUSD  Decimal @db.Decimal(10, 2)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([orderId, productId])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  type        String
+  platform    String?
+  amountUSD   Decimal  @db.Decimal(10, 2)
+  note        String?
+  productId   String?
+  isSample    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  product     Product? @relation(fields: [productId], references: [id])
+
+  @@index([date])
+  @@index([type])
+  @@index([isSample])
+}
+
+model EmailTemplate {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  subject     String
+  htmlBody    String
+  textBody    String?
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Settings {
+  id                    String  @id @default(cuid())
+  exchangeRateUSD2INR   Decimal @default(88.5) @db.Decimal(10, 2)
+  paymentFeePercent     Decimal @default(2.9) @db.Decimal(5, 2)
+  freeShippingThreshold Decimal @default(199) @db.Decimal(10, 2)
+  businessName          String  @default("LA CONSULTING ONE LLC")
+  businessEmail         String  @default("hello@kursto.com")
+  businessPhone         String  @default("+1 (463) 296-4515")
+  shopifyToken          String?
+  emailProvider         String  @default("resend")
+  emailApiKey           String?
+  updatedAt             DateTime @updatedAt
+}
