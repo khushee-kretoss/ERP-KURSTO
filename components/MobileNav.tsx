@@ -29,11 +29,11 @@ export default function MobileNav() {
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="bg-kursto-brown text-white px-4 py-3 flex justify-between items-center">
-        <div className="font-racing text-2xl text-kursto-gold">KURSTO</div>
+      <div className="bg-kursto-bg-secondary text-kursto-text px-4 py-3 flex justify-between items-center border-b border-kursto-bg-tertiary">
+        <div className="font-racing text-2xl bg-gradient-to-r from-kursto-primary to-kursto-accent bg-clip-text text-transparent">KURSTO</div>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="p-2 hover:bg-kursto-brown/80 rounded"
+          className="p-2 hover:bg-kursto-bg-tertiary rounded transition-colors"
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -41,7 +41,7 @@ export default function MobileNav() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="bg-kursto-brown text-white absolute top-16 left-0 right-0 z-40 shadow-lg max-h-[calc(100vh-64px)] overflow-y-auto">
+        <div className="bg-kursto-bg-secondary text-kursto-text absolute top-16 left-0 right-0 z-40 shadow-lg max-h-[calc(100vh-64px)] overflow-y-auto border-b border-kursto-bg-tertiary">
           <nav className="flex flex-col p-4 space-y-2">
             {navigation.map((item) => {
               const Icon = item.icon
@@ -51,10 +51,10 @@ export default function MobileNav() {
                   key={item.name}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                     isActive
-                      ? 'bg-kursto-gold text-kursto-text font-semibold'
-                      : 'text-white/80 hover:bg-kursto-gold/20'
+                      ? 'bg-kursto-primary text-white font-semibold shadow-lg'
+                      : 'text-slate-400 hover:text-kursto-text hover:bg-kursto-bg-tertiary'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

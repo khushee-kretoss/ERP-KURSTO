@@ -19,7 +19,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Racing+Sans+One&display=swap" rel="stylesheet" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </head>
-      <body className="bg-kursto-light text-kursto-text font-questrial">
+      <body className="bg-kursto-bg text-kursto-text font-questrial">
         {/* Mobile Navigation */}
         <div className="md:hidden fixed top-0 left-0 right-0 z-50">
           <MobileNav />
