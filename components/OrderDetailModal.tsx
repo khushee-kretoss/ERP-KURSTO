@@ -31,7 +31,6 @@ export default function OrderDetailModal({ order, onClose, onStatusChange }: Ord
   const [selectedStatus, setSelectedStatus] = useState<Order['status'] | null>(null)
   const [showEmailPreview, setShowEmailPreview] = useState(false)
 
-  const totalCost = order.productCostUSD + order.shippingCostUSD + order.feeCostUSD + order.adCostUSD
   const isLoss = order.profitUSD < 0
 
   const handleStatusChange = (newStatus: Order['status']) => {
