@@ -155,39 +155,39 @@ export default function OrdersPage() {
   const totalProfit = orders.reduce((sum, o) => sum + o.profitUSD, 0)
 
   return (
-    <div className="min-h-screen bg-kursto-light">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div className="px-4 py-4 md:px-8 md:py-6">
           <h1 className="text-2xl md:text-3xl font-bold text-kursto-text mb-1">Orders</h1>
-          <p className="text-xs md:text-sm text-gray-500">Track all orders, profit breakdown, and status updates</p>
+          <p className="text-xs md:text-sm text-slate-500">Track all orders, profit breakdown, and status updates</p>
         </div>
       </div>
 
       {/* Stats - 4 Columns on Desktop, 2 on Mobile */}
       <div className="px-4 py-4 md:px-8 md:py-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          <div className="bg-white rounded-lg p-3 md:p-4 border border-gray-200">
-            <div className="text-xs md:text-sm text-gray-600 mb-1">Total Orders</div>
-            <div className="text-xl md:text-3xl font-bold text-kursto-brown">{orders.length}</div>
+          <div className="bg-white rounded-lg p-3 md:p-4 border border-slate-200 shadow-sm">
+            <div className="text-xs md:text-sm text-slate-600 mb-1">Total Orders</div>
+            <div className="text-xl md:text-3xl font-bold text-kursto-primary">{orders.length}</div>
           </div>
-          <div className="bg-white rounded-lg p-3 md:p-4 border border-gray-200">
-            <div className="text-xs md:text-sm text-gray-600 mb-1">Total Sales</div>
-            <div className="text-xl md:text-3xl font-bold text-kursto-brown">${totalSales.toFixed(0)}</div>
+          <div className="bg-white rounded-lg p-3 md:p-4 border border-slate-200 shadow-sm">
+            <div className="text-xs md:text-sm text-slate-600 mb-1">Total Sales</div>
+            <div className="text-xl md:text-3xl font-bold text-kursto-primary">${totalSales.toFixed(0)}</div>
           </div>
-          <div className="bg-white rounded-lg p-3 md:p-4 border border-gray-200">
-            <div className="text-xs md:text-sm text-gray-600 mb-1">Total Costs</div>
+          <div className="bg-white rounded-lg p-3 md:p-4 border border-slate-200 shadow-sm">
+            <div className="text-xs md:text-sm text-slate-600 mb-1">Total Costs</div>
             <div className="text-xl md:text-3xl font-bold text-loss">${totalCosts.toFixed(0)}</div>
           </div>
-          <div className="bg-white rounded-lg p-3 md:p-4 border border-gray-200">
-            <div className="text-xs md:text-sm text-gray-600 mb-1">Total Profit</div>
+          <div className="bg-white rounded-lg p-3 md:p-4 border border-slate-200 shadow-sm">
+            <div className="text-xs md:text-sm text-slate-600 mb-1">Total Profit</div>
             <div className="text-xl md:text-3xl font-bold text-profit">${totalProfit.toFixed(0)}</div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="px-4 py-3 md:px-8 md:py-4 bg-white border-t border-gray-200">
+      <div className="px-4 py-3 md:px-8 md:py-4 bg-white border-t border-slate-200">
         <div className="flex overflow-x-auto gap-1 md:gap-2 pb-2">
           {statuses.map((status) => (
             <button
@@ -195,8 +195,8 @@ export default function OrdersPage() {
               onClick={() => setFilterStatus(status)}
               className={`px-2 md:px-3 py-1.5 md:py-2 rounded text-xs md:text-sm font-medium whitespace-nowrap transition-all ${
                 filterStatus === status
-                  ? 'bg-kursto-brown text-white'
-                  : 'bg-gray-100 text-gray-700'
+                  ? 'bg-kursto-primary text-white'
+                  : 'bg-slate-100 text-slate-700'
               }`}
             >
               {status}
@@ -208,124 +208,88 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Orders List */}
-      <div className="px-4 py-4 md:px-8 md:py-6">
-        {filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-lg p-8 text-center text-gray-500 border border-gray-200">
-            <p className="text-sm md:text-base">No orders found</p>
+      {/* Orders Table */}
+      <div className="px-4 py-6 md:px-8">
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="table-th text-center">Order #</th>
+                  <th className="table-th">Date</th>
+                  <th className="table-th">Customer</th>
+                  <th className="table-th">Items</th>
+                  <th className="table-th text-right">Sale</th>
+                  <th className="table-th text-right">Cost</th>
+                  <th className="table-th text-right">Profit</th>
+                  <th className="table-th text-center">Status</th>
+                  <th className="table-th text-center">View</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="table-td text-center text-slate-500 py-8">
+                      No orders found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredOrders.map((order) => {
+                    const totalCost = order.productCostUSD + order.shippingCostUSD + order.feeCostUSD + order.adCostUSD
+                    const isLoss = order.profitUSD < 0
+                    const itemsCount = order.items.reduce((sum, item) => sum + item.qty, 0)
+
+                    return (
+                      <tr
+                        key={order.id}
+                        className={`border-b border-slate-200 hover:bg-slate-50 transition-colors ${
+                          isLoss ? 'bg-red-50' : ''
+                        }`}
+                      >
+                        <td className="table-td text-center font-mono font-bold text-kursto-primary">
+                          {order.orderNumber}
+                        </td>
+                        <td className="table-td text-slate-600 text-xs">
+                          {new Date(order.date).toLocaleDateString()}
+                        </td>
+                        <td className="table-td">
+                          <div className="font-medium text-kursto-text">{order.customerName}</div>
+                          <div className="text-xs text-slate-500 truncate">{order.customerEmail}</div>
+                        </td>
+                        <td className="table-td text-slate-600">
+                          {itemsCount} item{itemsCount !== 1 ? 's' : ''}
+                        </td>
+                        <td className="table-td text-right font-semibold text-kursto-text">
+                          ${order.saleAmountUSD.toFixed(2)}
+                        </td>
+                        <td className="table-td text-right font-medium text-slate-700">
+                          ${totalCost.toFixed(2)}
+                        </td>
+                        <td className={`table-td text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>
+                          ${order.profitUSD.toFixed(2)}
+                        </td>
+                        <td className="table-td text-center">
+                          <span className={`inline-block text-xs px-2 py-1 rounded font-medium ${statusColors[order.status]}`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="table-td text-center">
+                          <button
+                            onClick={() => setSelectedOrder(order)}
+                            className="text-kursto-primary hover:text-kursto-primary-dark transition-colors"
+                            title="View details"
+                          >
+                            <ChevronRight className="w-5 h-5" />
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
-        ) : (
-          <div className="space-y-3 md:space-y-4">
-            {filteredOrders.map((order) => {
-              const totalCost = order.productCostUSD + order.shippingCostUSD + order.feeCostUSD + order.adCostUSD
-              const isLoss = order.profitUSD < 0
-
-              return (
-                <button
-                  key={order.id}
-                  onClick={() => setSelectedOrder(order)}
-                  className={`w-full text-left bg-white rounded-lg border border-gray-200 p-4 md:p-5 transition-all active:scale-95 ${
-                    isLoss ? 'border-red-300 bg-red-50' : 'hover:border-kursto-gold'
-                  }`}
-                >
-                  {/* Top Row - Order # and Status */}
-                  <div className="flex justify-between items-start mb-2 gap-2">
-                    <div className="font-mono font-bold text-sm md:text-base text-kursto-brown">
-                      {order.orderNumber}
-                    </div>
-                    <span className={`text-xs px-2 py-1 rounded font-medium ${statusColors[order.status]}`}>
-                      {order.status}
-                    </span>
-                  </div>
-
-                  {/* Date and Customer */}
-                  <div className="mb-3 pb-3 border-b border-gray-200">
-                    <div className="text-xs text-gray-500 mb-1">
-                      {new Date(order.date).toLocaleDateString()}
-                    </div>
-                    <div className="font-medium text-sm text-kursto-text">{order.customerName}</div>
-                    <div className="text-xs text-gray-500 truncate">{order.customerEmail}</div>
-                  </div>
-
-                  {/* Items */}
-                  <div className="mb-3 pb-3 border-b border-gray-200">
-                    <div className="text-xs text-gray-500 font-semibold mb-2">Items</div>
-                    <div className="space-y-2">
-                      {groupItemsByProduct(order.items).map((group, idx) => {
-                        const isExpanded = expandedItems.has(`${order.id}-${idx}`)
-                        const hasVariants = group.variants.length > 1
-
-                        return (
-                          <div key={idx}>
-                            {hasVariants ? (
-                              <button
-                                onClick={(e) => toggleExpanded(e, `${order.id}-${idx}`)}
-                                className="w-full text-left flex items-center gap-2 hover:bg-gray-50 px-2 py-1 rounded transition-colors"
-                              >
-                                <div className="text-xs text-gray-500">
-                                  {isExpanded ? (
-                                    <ChevronDown className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <ChevronRight className="w-3.5 h-3.5" />
-                                  )}
-                                </div>
-                                <div className="text-sm text-gray-700">
-                                  {group.totalQty}x {group.baseName}
-                                </div>
-                              </button>
-                            ) : (
-                              <div className="text-sm text-gray-700 px-2 py-1">
-                                {group.variants[0].qty}x {group.baseName}
-                              </div>
-                            )}
-
-                            {isExpanded && hasVariants && (
-                              <div className="ml-4 mt-1 space-y-1 border-l border-gray-200 pl-2">
-                                {group.variants.map((variant, vIdx) => (
-                                  <div key={vIdx} className="text-xs text-gray-600">
-                                    {variant.qty}x {variant.name.includes('(') ? variant.name.match(/\((.*?)\)/)?.[1] : 'Standard'}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Financials - 3 Column Grid */}
-                  <div className="grid grid-cols-3 gap-2 md:gap-3">
-                    <div>
-                      <div className="text-xs text-gray-500 mb-0.5">Sale</div>
-                      <div className="font-bold text-sm md:text-base text-kursto-text">
-                        ${order.saleAmountUSD.toFixed(0)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-gray-500 mb-0.5">Cost</div>
-                      <div className="font-bold text-sm md:text-base text-gray-700">
-                        ${totalCost.toFixed(0)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-gray-500 mb-0.5">Profit</div>
-                      <div className={`font-bold text-sm md:text-base ${isLoss ? 'text-loss' : 'text-profit'}`}>
-                        ${order.profitUSD.toFixed(0)}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Tap Hint */}
-                  <div className="mt-3 pt-3 border-t border-gray-200 flex justify-between items-center">
-                    <span className="text-xs text-gray-400">Tap for details</span>
-                    <ChevronRight className="w-4 h-4 text-gray-400" />
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        )}
+        </div>
       </div>
 
       {/* Detail Modal */}
