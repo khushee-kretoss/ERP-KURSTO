@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense, lazy, memo } from 'react'
+import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StatCard from '@/components/StatCard'
 import dynamic from 'next/dynamic'
