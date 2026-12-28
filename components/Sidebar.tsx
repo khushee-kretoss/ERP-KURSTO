@@ -24,11 +24,11 @@ export default function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <div className="w-full bg-kursto-bg-secondary text-kursto-text flex flex-col h-screen shadow-2xl border-r border-kursto-bg-tertiary">
+    <div className="w-full bg-white text-kursto-text flex flex-col h-screen shadow-lg border-r border-slate-200">
       {/* Logo */}
-      <div className="p-6 border-b border-kursto-bg-tertiary">
+      <div className="p-6 border-b border-slate-200">
         <div className="font-racing text-3xl bg-gradient-to-r from-kursto-primary to-kursto-accent bg-clip-text text-transparent">KURSTO</div>
-        <p className="text-xs text-slate-400 mt-1">Dashboard</p>
+        <p className="text-xs text-slate-500 mt-1">Dashboard</p>
       </div>
 
       {/* Navigation */}
@@ -42,8 +42,8 @@ export default function Sidebar() {
               href={item.href}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 isActive
-                  ? 'bg-kursto-primary text-white font-semibold shadow-lg'
-                  : 'text-slate-400 hover:text-kursto-text hover:bg-kursto-bg-tertiary'
+                  ? 'bg-kursto-primary text-white font-semibold shadow-md'
+                  : 'text-slate-600 hover:text-kursto-primary hover:bg-slate-50'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-kursto-bg-tertiary text-xs text-slate-500">
+      <div className="p-4 border-t border-slate-200 text-xs text-slate-500">
         <p>KURSTO v0.1</p>
       </div>
     </div>

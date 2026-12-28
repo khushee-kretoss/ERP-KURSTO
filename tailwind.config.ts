@@ -9,13 +9,13 @@ const config: Config = {
     extend: {
       colors: {
         kursto: {
-          text: '#f1f5f9',
-          bg: '#0f172a',
-          'bg-secondary': '#1e293b',
-          'bg-tertiary': '#334155',
-          primary: '#3b82f6',
+          text: '#1e293b',
+          bg: '#f8fafc',
+          'bg-secondary': '#ffffff',
+          'bg-tertiary': '#e2e8f0',
+          primary: '#2563eb',
           'primary-dark': '#1e40af',
-          accent: '#06b6d4',
+          accent: '#0891b2',
           gold: '#f59e0b',
         },
         profit: '#10b981',
