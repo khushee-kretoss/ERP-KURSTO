@@ -230,9 +230,9 @@ export default function SettingsPage() {
                 <p className="text-xs text-green-700 mt-1">Products and orders will sync automatically</p>
               </div>
             ) : (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-900 font-medium">📦 Not Connected</p>
-                <p className="text-xs text-blue-800 mt-1">Add your Shopify token above and save to enable automatic product and order syncing</p>
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <p className="text-sm text-amber-900 font-medium">📦 Not Connected</p>
+                <p className="text-xs text-amber-800 mt-1">Add your Shopify token above and save to enable automatic product and order syncing</p>
               </div>
             )}
           </div>

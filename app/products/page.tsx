@@ -171,8 +171,8 @@ export default function ProductsPage() {
       </div>
 
       {/* Pricing Info */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-        <p className="text-sm text-blue-900">
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+        <p className="text-sm text-amber-900">
           <strong>Column Info:</strong> B2B Price (INR) is your cost from supplier. B2B + 18% GST shows the cost with tax applied. Profit is calculated as Kursto Selling Price minus cost in USD.
         </p>
       </div>
@@ -228,7 +228,7 @@ export default function ProductsPage() {
                       <div className="flex justify-center gap-2">
                         <button
                           onClick={() => setEditingProduct(product)}
-                          className="p-1 text-kursto-primary hover:bg-blue-50 rounded transition-colors"
+                          className="p-1 text-kursto-primary hover:bg-amber-50 rounded transition-colors"
                           title="Edit product"
                         >
                           <Edit2 className="w-4 h-4" />
