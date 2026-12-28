@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { Eye, Edit2, Send } from 'lucide-react'
-import { emailTemplates } from '@/lib/emailTemplates'
+import { emailTemplates, EmailTemplate } from '@/lib/emailTemplates'
 import EmailPreviewModal from '@/components/EmailPreviewModal'
 import EmailEditModal from '@/components/EmailEditModal'
 
 export default function EmailsPage() {
-  const [selectedTemplate, setSelectedTemplate] = useState(null)
+  const [selectedTemplate, setSelectedTemplate] = useState<EmailTemplate | null>(null)
   const [showPreview, setShowPreview] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
 
