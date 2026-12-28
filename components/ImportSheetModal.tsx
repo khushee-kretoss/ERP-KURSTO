@@ -20,8 +20,6 @@ interface ImportSheetModalProps {
   onImport: (products: Omit<Product, 'id'>[]) => void
 }
 
-const EXCHANGE_RATE = 88.5
-
 export default function ImportSheetModal({ onClose, onImport }: ImportSheetModalProps) {
   const [sheetUrl, setSheetUrl] = useState('')
   const [pastedData, setPastedData] = useState('')
