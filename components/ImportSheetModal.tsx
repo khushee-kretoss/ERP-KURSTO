@@ -50,21 +50,28 @@ export default function ImportSheetModal({ onClose, onImport }: ImportSheetModal
       return idx >= 0 ? idx : null
     }
 
-    const nameIdx = getColIndex(['product name', 'product', 'name'])
-    const sizeIdx = getColIndex(['size', 'dimension', 'length'])
-    const buyPriceIdx = getColIndex(['b2b price (inr)', 'b2b price', 'buy price', 'cost inr', 'buyinr'])
-    const b2bUsdIdx = getColIndex(['b2b + 18% gst ($)', 'b2b gst ($)', 'b2b usd', 'wholesale', 'b2b +'])
-    const sellingIdx = getColIndex(['kursto selling price', 'selling price', 'price ($)', 'retail price', 'sell price'])
+    // Check if first column is S.No. and skip it
+    const hasSerialNumber = headers[0].toLowerCase().includes('s.no') || headers[0] === '1'
+    const startCol = hasSerialNumber ? 1 : 0
 
-    if (!nameIdx || !sellingIdx) {
+    const nameIdx = (getColIndex(['product name', 'product', 'name']) ?? 0) - startCol
+    const sizeIdx = (getColIndex(['size', 'dimension', 'length']) ?? 1) - startCol
+    const buyPriceIdx = getColIndex(['b2b price (inr)', 'b2b price', 'buy price', 'cost inr', 'buyinr']) !== null ? (getColIndex(['b2b price (inr)', 'b2b price', 'buy price', 'cost inr', 'buyinr'])! - startCol) : null
+    const b2bUsdIdx = getColIndex(['b2b + 18% gst ($)', 'b2b gst ($)', 'b2b usd', 'wholesale', 'b2b +']) !== null ? (getColIndex(['b2b + 18% gst ($)', 'b2b gst ($)', 'b2b usd', 'wholesale', 'b2b +'])! - startCol) : null
+    const sellingIdx = (getColIndex(['kursto selling price', 'selling price', 'price ($)', 'retail price', 'sell price']) ?? headers.length - 1) - startCol
+
+    if (nameIdx < 0 || sellingIdx < 0) {
       throw new Error('Required columns: Product Name and Selling Price. Optional: B2B Price (INR), Size')
     }
 
     for (let i = 1; i < lines.length; i++) {
       const cells = lines[i].split(delimiter).map((c) => c.trim())
 
+      // Skip S.No. column if present
+      const dataCells = hasSerialNumber ? cells.slice(1) : cells
+
       // Skip empty rows
-      if (!cells[0] || cells[0] === 'S.No.' || cells[nameIdx!] === '') continue
+      if (!dataCells[0] || dataCells[nameIdx] === '') continue
 
       // Parse values, handling commas in numbers
       const cleanNumber = (val: string) => {
@@ -72,8 +79,8 @@ export default function ImportSheetModal({ onClose, onImport }: ImportSheetModal
         return parseFloat(val.replace(/,/g, '').replace('$', '').trim()) || 0
       }
 
-      const buyPriceINR = buyPriceIdx !== null ? cleanNumber(cells[buyPriceIdx]) : 0
-      const sellingPriceUSD = cleanNumber(cells[sellingIdx!])
+      const buyPriceINR = buyPriceIdx !== null ? cleanNumber(dataCells[buyPriceIdx]) : 0
+      const sellingPriceUSD = cleanNumber(dataCells[sellingIdx])
 
       if (buyPriceINR === 0 || sellingPriceUSD === 0) continue
 
@@ -81,16 +88,16 @@ export default function ImportSheetModal({ onClose, onImport }: ImportSheetModal
       // If we have B2B+GST price, divide by 1.18 to remove GST
       let b2bPriceUSD = sellingPriceUSD * 0.65 // Default: 65% of selling
       if (b2bUsdIdx !== null) {
-        const b2bWithGst = cleanNumber(cells[b2bUsdIdx])
+        const b2bWithGst = cleanNumber(dataCells[b2bUsdIdx])
         b2bPriceUSD = Math.round((b2bWithGst / 1.18) * 100) / 100
       }
 
       const compareAtPrice = sellingPriceUSD * 2
 
       const product: Product = {
-        name: cells[nameIdx!].trim(),
+        name: dataCells[nameIdx].trim(),
         finish: 'Polished',
-        size: sizeIdx ? cells[sizeIdx].trim() : '',
+        size: sizeIdx >= 0 ? dataCells[sizeIdx].trim() : '',
         buyPriceINR,
         extraCostUSD: 0,
         b2bPriceUSD,

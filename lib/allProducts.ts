@@ -1,0 +1,18 @@
+export const allStainlessSteelProducts = [
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Gold', size: '96 mm (3.8 in)', buyPriceINR: 286, b2bPriceUSD: 3.55, sellingPriceUSD: 5.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Gold', size: '160 mm (6.3 in)', buyPriceINR: 493, b2bPriceUSD: 6.12, sellingPriceUSD: 9.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Gold', size: '224 mm (8.8 in)', buyPriceINR: 625, b2bPriceUSD: 7.76, sellingPriceUSD: 12.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Gold', size: '288 mm (11.3 in)', buyPriceINR: 756, b2bPriceUSD: 9.39, sellingPriceUSD: 15.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Rose gold', size: '96 mm (3.8 in)', buyPriceINR: 286, b2bPriceUSD: 3.55, sellingPriceUSD: 5.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Rose gold', size: '160 mm (6.3 in)', buyPriceINR: 493, b2bPriceUSD: 6.12, sellingPriceUSD: 9.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Rose gold', size: '224 mm (8.8 in)', buyPriceINR: 625, b2bPriceUSD: 7.76, sellingPriceUSD: 12.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Rose gold', size: '288 mm (11.3 in)', buyPriceINR: 756, b2bPriceUSD: 9.39, sellingPriceUSD: 15.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Black', size: '96 mm (3.8 in)', buyPriceINR: 342, b2bPriceUSD: 4.25, sellingPriceUSD: 6.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Black', size: '160 mm (6.3 in)', buyPriceINR: 607, b2bPriceUSD: 7.54, sellingPriceUSD: 12.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Black', size: '224 mm (8.8 in)', buyPriceINR: 769, b2bPriceUSD: 9.55, sellingPriceUSD: 15.99 },
+  { name: 'Twist Faceted Stainless Steel Premium Cabinet Pull - PVD Black', size: '288 mm (11.3 in)', buyPriceINR: 927, b2bPriceUSD: 11.51, sellingPriceUSD: 19.99 },
+  { name: 'Ripple Scalloped Stainless Steel Premium Cabinet Pull - PVD Gold', size: '96 mm (3.8 in)', buyPriceINR: 326, b2bPriceUSD: 4.05, sellingPriceUSD: 6.99 },
+  { name: 'Ripple Scalloped Stainless Steel Premium Cabinet Pull - PVD Gold', size: '160 mm (6.3 in)', buyPriceINR: 530, b2bPriceUSD: 6.58, sellingPriceUSD: 10.99 },
+  { name: 'Ripple Scalloped Stainless Steel Premium Cabinet Pull - PVD Gold', size: '224 mm (8.8 in)', buyPriceINR: 660, b2bPriceUSD: 8.20, sellingPriceUSD: 13.99 },
+  { name: 'Ripple Scalloped Stainless Steel Premium Cabinet Pull - PVD Gold', size: '288 mm (11.3 in)', buyPriceINR: 786, b2bPriceUSD: 9.76, sellingPriceUSD: 16.99 },
+];
