@@ -33,27 +33,42 @@ export async function fetchKurstoAPI(endpoint: string, params: Record<string, an
 
 const EXCHANGE_RATE = 88.5
 
-function detectSource(title: string, productType: string): string {
-  const combined = `${title} ${productType}`.toLowerCase()
-  if (combined.includes('brass')) {
+function mapCategoryToSource(category: string): string {
+  if (category === 'brass') {
     return 'Infinity'
   }
-  if (combined.includes('zinc') || combined.includes('ss') || combined.includes('stainless')) {
+  if (category === 'zinc' || category === 'steel') {
     return 'Club'
   }
   return 'Other'
 }
 
+async function fetchCategoryProducts(category: string, page = 1, limit = 100) {
+  try {
+    const data = await fetchKurstoAPI('/products', { category, page, limit })
+    return data.products || []
+  } catch (error) {
+    console.error(`Failed to fetch ${category} products:`, error)
+    return []
+  }
+}
+
 export async function getProducts(page = 1, limit = 100) {
   try {
-    const data = await fetchKurstoAPI('/products', { page, limit })
-    const products = data.data || []
+    // Fetch products from all categories
+    const [brassProducts, zincProducts, steelProducts] = await Promise.all([
+      fetchCategoryProducts('brass', page, limit),
+      fetchCategoryProducts('zinc', page, limit),
+      fetchCategoryProducts('steel', page, limit),
+    ])
+
+    const allProducts = [...brassProducts, ...zincProducts, ...steelProducts]
 
     // Transform API response to Product format
-    return products.map((item: any) => {
+    return allProducts.map((item: any) => {
       const sellingPriceUSD = item.maxPrice || item.minPrice || 0
       const buyPriceINR = Math.round(sellingPriceUSD * EXCHANGE_RATE * 0.5) // Estimate: 50% of selling price
-      const source = detectSource(item.title || '', item.productType || '')
+      const source = mapCategoryToSource(item.category || 'other')
 
       return {
         id: item.id,
