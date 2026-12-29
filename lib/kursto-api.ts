@@ -1,6 +1,77 @@
 const API_URL = process.env.KURSTO_API_URL
 const API_KEY = process.env.KURSTO_API_KEY
 
+// Google Sheets CSV export URLs for B2B pricing
+const INFINITY_SHEET_ID = '170_-b_vUamW9dbLMtGtA057Bg321X_Q4igoUyiqq-mY' // Brass
+const CLUB_SHEET_ID = '1XPXv_kLCdaVESZpGMKG1TGR-n2ENFJDhnBWLYzSFc14' // Zinc & Steel
+
+const INFINITY_CSV_URL = `https://docs.google.com/spreadsheets/d/${INFINITY_SHEET_ID}/export?format=csv&gid=0`
+const CLUB_CSV_URL = `https://docs.google.com/spreadsheets/d/${CLUB_SHEET_ID}/export?format=csv&gid=0`
+
+// Cache for pricing data
+let pricingCache: Map<string, number> | null = null
+
+async function fetchPricingData() {
+  if (pricingCache) return pricingCache
+
+  try {
+    pricingCache = new Map()
+
+    // Fetch both sheets in parallel
+    const [infinityResponse, clubResponse] = await Promise.all([
+      fetch(INFINITY_CSV_URL),
+      fetch(CLUB_CSV_URL),
+    ])
+
+    // Parse Infinity (Brass) sheet
+    if (infinityResponse.ok) {
+      const csv = await infinityResponse.text()
+      const lines = csv.trim().split('\n')
+      for (let i = 1; i < lines.length; i++) {
+        const cells = lines[i].split(',').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
+        if (cells.length >= 4) {
+          const productName = cells[1]
+          const size = cells[2]
+          const b2bPriceINR = parseInt(cells[3].replace(/[^\d]/g, ''), 10)
+          if (productName && size && !isNaN(b2bPriceINR)) {
+            const key = `${productName}|${size}`
+            pricingCache.set(key, b2bPriceINR)
+          }
+        }
+      }
+    }
+
+    // Parse Club (Zinc & Steel) sheet
+    if (clubResponse.ok) {
+      const csv = await clubResponse.text()
+      const lines = csv.trim().split('\n')
+      for (let i = 1; i < lines.length; i++) {
+        const cells = lines[i].split(',').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
+        if (cells.length >= 4) {
+          const productName = cells[1]
+          const size = cells[2]
+          const b2bPriceINR = parseInt(cells[3].replace(/[^\d]/g, ''), 10)
+          if (productName && size && !isNaN(b2bPriceINR)) {
+            const key = `${productName}|${size}`
+            pricingCache.set(key, b2bPriceINR)
+          }
+        }
+      }
+    }
+
+    return pricingCache
+  } catch (error) {
+    console.error('Failed to fetch pricing data from Google Sheets:', error)
+    return new Map()
+  }
+}
+
+function getPricingKey(title: string, size: string): number | null {
+  if (!pricingCache) return null
+  const key = `${title}|${size}`
+  return pricingCache.get(key) || null
+}
+
 export async function fetchKurstoAPI(endpoint: string, params: Record<string, any> = {}) {
   if (!API_URL || !API_KEY) {
     throw new Error('Kursto API credentials not configured')
@@ -55,6 +126,9 @@ async function fetchCategoryProducts(category: string, page = 1, limit = 100) {
 
 export async function getProducts(page = 1, limit = 100) {
   try {
+    // Fetch pricing data from Google Sheet first
+    await fetchPricingData()
+
     // Fetch products from all categories
     const [brassProducts, zincProducts, steelProducts] = await Promise.all([
       fetchCategoryProducts('brass', page, limit),
@@ -67,21 +141,44 @@ export async function getProducts(page = 1, limit = 100) {
     // Transform API response to Product format
     return allProducts.map((item: any) => {
       const sellingPriceUSD = item.maxPrice || item.minPrice || 0
-      const buyPriceINR = Math.round(sellingPriceUSD * EXCHANGE_RATE * 0.5) // Estimate: 50% of selling price
       const source = mapCategoryToSource(item.category || 'other')
 
-      return {
-        id: item.id,
-        name: item.title,
-        finish: 'Polished',
-        size: item.productType || '',
-        source,
-        buyPriceINR,
-        extraCostUSD: 0,
-        b2bPriceUSD: sellingPriceUSD * 0.65,
-        gstPercent: 18,
-        sellingPriceUSD,
-        compareAtPrice: sellingPriceUSD * 2,
+      // Try to get real B2B price from Google Sheets
+      const buyPriceINR = getPricingKey(item.title, item.productType)
+
+      // Only create full pricing if B2B price exists in sheets
+      if (buyPriceINR !== null) {
+        const b2bWithGstINR = Math.round(buyPriceINR * 1.18)
+        const b2bPriceUSD = b2bWithGstINR / EXCHANGE_RATE
+
+        return {
+          id: item.id,
+          name: item.title,
+          finish: 'Polished',
+          size: item.productType || '',
+          source,
+          buyPriceINR,
+          extraCostUSD: 0,
+          b2bPriceUSD,
+          gstPercent: 18,
+          sellingPriceUSD,
+          compareAtPrice: sellingPriceUSD * 2,
+        }
+      } else {
+        // Product not in sheet - only show selling price
+        return {
+          id: item.id,
+          name: item.title,
+          finish: 'Polished',
+          size: item.productType || '',
+          source,
+          buyPriceINR: 0,
+          extraCostUSD: 0,
+          b2bPriceUSD: 0,
+          gstPercent: 18,
+          sellingPriceUSD,
+          compareAtPrice: sellingPriceUSD * 2,
+        }
       }
     })
   } catch (error) {
