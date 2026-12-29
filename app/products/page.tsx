@@ -6,11 +6,11 @@ import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 
 const mockProducts = [
-  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72 },
-  { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
-  { id: '3', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', buyPriceINR: 504, extraCostUSD: 0, b2bPriceUSD: 6.43, gstPercent: 18, sellingPriceUSD: 14.43, compareAtPrice: 28.86 },
-  { id: '4', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '224264', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
-  { id: '5', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '320360', buyPriceINR: 810, extraCostUSD: 0, b2bPriceUSD: 10.34, gstPercent: 18, sellingPriceUSD: 18.34, compareAtPrice: 36.68 },
+  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72 },
+  { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', source: 'Infinity', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
+  { id: '3', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', source: 'Infinity', buyPriceINR: 504, extraCostUSD: 0, b2bPriceUSD: 6.43, gstPercent: 18, sellingPriceUSD: 14.43, compareAtPrice: 28.86 },
+  { id: '4', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '224264', source: 'Infinity', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
+  { id: '5', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '320360', source: 'Infinity', buyPriceINR: 810, extraCostUSD: 0, b2bPriceUSD: 10.34, gstPercent: 18, sellingPriceUSD: 18.34, compareAtPrice: 36.68 },
   { id: '6', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '96130', buyPriceINR: 420, extraCostUSD: 0, b2bPriceUSD: 5.36, gstPercent: 18, sellingPriceUSD: 13.36, compareAtPrice: 26.72 },
   { id: '7', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '128162', buyPriceINR: 495, extraCostUSD: 0, b2bPriceUSD: 6.32, gstPercent: 18, sellingPriceUSD: 14.32, compareAtPrice: 28.64 },
   { id: '8', name: 'Canyon Knurled Cabinet Handle', finish: 'Polished', size: '160194', buyPriceINR: 609, extraCostUSD: 0, b2bPriceUSD: 7.78, gstPercent: 18, sellingPriceUSD: 15.78, compareAtPrice: 31.56 },
