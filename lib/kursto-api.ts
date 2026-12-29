@@ -10,21 +10,36 @@ const CLUB_CSV_URL = `https://docs.google.com/spreadsheets/d/${CLUB_SHEET_ID}/ex
 
 // Cache for pricing data
 let pricingCache: Map<string, number> | null = null
+let productNameCache: Map<string, number> | null = null // Cache by product name only
 
 async function fetchPricingData() {
   if (pricingCache) return pricingCache
 
   try {
     pricingCache = new Map()
+    productNameCache = new Map()
 
-    // Fetch both sheets in parallel
+    // Fetch both sheets in parallel with timeout
+    const fetchWithTimeout = (url: string, timeout = 5000) => {
+      return Promise.race([
+        fetch(url),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Fetch timeout')), timeout))
+      ])
+    }
+
     const [infinityResponse, clubResponse] = await Promise.all([
-      fetch(INFINITY_CSV_URL),
-      fetch(CLUB_CSV_URL),
+      fetchWithTimeout(INFINITY_CSV_URL).catch(e => {
+        console.error('Infinity sheet fetch failed:', e.message)
+        return null
+      }),
+      fetchWithTimeout(CLUB_CSV_URL).catch(e => {
+        console.error('Club sheet fetch failed:', e.message)
+        return null
+      }),
     ])
 
     // Parse Infinity (Brass) sheet
-    if (infinityResponse.ok) {
+    if (infinityResponse && infinityResponse.ok) {
       const csv = await infinityResponse.text()
       const lines = csv.trim().split('\n')
       let infinityCount = 0
@@ -37,6 +52,11 @@ async function fetchPricingData() {
           if (productName && size && !isNaN(b2bPriceINR)) {
             const key = `${productName}|${size}`
             pricingCache.set(key, b2bPriceINR)
+
+            // Also store by name only (use first price found)
+            if (!productNameCache!.has(productName)) {
+              productNameCache!.set(productName, b2bPriceINR)
+            }
             infinityCount++
           }
         }
@@ -47,7 +67,7 @@ async function fetchPricingData() {
     }
 
     // Parse Club (Zinc & Steel) sheet
-    if (clubResponse.ok) {
+    if (clubResponse && clubResponse.ok) {
       const csv = await clubResponse.text()
       const lines = csv.trim().split('\n')
       let clubCount = 0
@@ -60,6 +80,11 @@ async function fetchPricingData() {
           if (productName && size && !isNaN(b2bPriceINR)) {
             const key = `${productName}|${size}`
             pricingCache.set(key, b2bPriceINR)
+
+            // Also store by name only (use first price found)
+            if (!productNameCache!.has(productName)) {
+              productNameCache!.set(productName, b2bPriceINR)
+            }
             clubCount++
           }
         }
@@ -69,7 +94,7 @@ async function fetchPricingData() {
       console.error('Club sheet response not ok:', clubResponse.status)
     }
 
-    console.log(`Total pricing cache: ${pricingCache.size} products`)
+    console.log(`Total pricing cache: ${pricingCache.size} products by size, ${productNameCache!.size} unique products by name`)
     return pricingCache
   } catch (error) {
     console.error('Failed to fetch pricing data from Google Sheets:', error)
@@ -88,6 +113,11 @@ function getPricingKey(title: string, size: string): number | null {
   return result || null
 }
 
+function getPricingByName(title: string): number | null {
+  if (!productNameCache) return null
+  return productNameCache.get(title) || null
+}
+
 export async function fetchKurstoAPI(endpoint: string, params: Record<string, any> = {}) {
   if (!API_URL || !API_KEY) {
     throw new Error('Kursto API credentials not configured')
@@ -99,13 +129,19 @@ export async function fetchKurstoAPI(endpoint: string, params: Record<string, an
   })
 
   try {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 5000) // 5 second timeout
+
     const response = await fetch(url.toString(), {
+      signal: controller.signal,
       headers: {
         'x-api-key': API_KEY,
         'Content-Type': 'application/json',
       },
       next: { revalidate: 60 }, // Cache for 60 seconds
     })
+
+    clearTimeout(timeout)
 
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`)
@@ -160,7 +196,26 @@ export async function getProducts(page = 1, limit = 100) {
       const source = mapCategoryToSource(item.category || 'other')
 
       // Try to get real B2B price from Google Sheets
-      const buyPriceINR = getPricingKey(item.title, item.productType)
+      let buyPriceINR = getPricingKey(item.title, item.productType)
+
+      // If not found with productType, try matching by product name only
+      if (buyPriceINR === null) {
+        buyPriceINR = getPricingByName(item.title)
+        if (buyPriceINR !== null) {
+          console.log(`✓ Club product matched by name: "${item.title}" = ₹${buyPriceINR}`)
+        }
+      }
+
+      // If still not found, try with other size formats
+      if (buyPriceINR === null && item.variants && item.variants.length > 0) {
+        for (const variant of item.variants) {
+          buyPriceINR = getPricingKey(item.title, variant.size)
+          if (buyPriceINR !== null) {
+            console.debug(`Found price via variant: ${item.title} | ${variant.size}`)
+            break
+          }
+        }
+      }
 
       // Only create full pricing if B2B price exists in sheets
       if (buyPriceINR !== null) {
