@@ -31,10 +31,31 @@ export async function fetchKurstoAPI(endpoint: string, params: Record<string, an
   }
 }
 
+const EXCHANGE_RATE = 88.5
+
 export async function getProducts(page = 1, limit = 100) {
   try {
     const data = await fetchKurstoAPI('/products', { page, limit })
-    return data.data || []
+    const products = data.data || []
+
+    // Transform API response to Product format
+    return products.map((item: any) => {
+      const sellingPriceUSD = item.maxPrice || item.minPrice || 0
+      const buyPriceINR = Math.round(sellingPriceUSD * EXCHANGE_RATE * 0.5) // Estimate: 50% of selling price
+
+      return {
+        id: item.id,
+        name: item.title,
+        finish: 'Polished',
+        size: item.productType || '',
+        buyPriceINR,
+        extraCostUSD: 0,
+        b2bPriceUSD: sellingPriceUSD * 0.65,
+        gstPercent: 18,
+        sellingPriceUSD,
+        compareAtPrice: sellingPriceUSD * 2,
+      }
+    })
   } catch (error) {
     console.error('Failed to fetch products:', error)
     return []
@@ -44,7 +65,29 @@ export async function getProducts(page = 1, limit = 100) {
 export async function getOrders(page = 1, limit = 100) {
   try {
     const data = await fetchKurstoAPI('/orders', { page, limit })
-    return data.data || []
+    const orders = data.data || []
+
+    // Transform API response to Order format
+    return orders.map((item: any) => {
+      const totalPrice = item.totalPrice || 0
+      const cost = totalPrice * 0.4 // Estimate: 40% of sale is cost
+
+      return {
+        id: item.id,
+        orderNumber: `#${item.orderNumber || item.id.slice(-4)}`,
+        date: item.createdAt || new Date().toISOString(),
+        customerName: item.customerName || 'Unknown',
+        customerEmail: item.customerEmail || '',
+        items: item.items || [],
+        saleAmountUSD: totalPrice,
+        productCostUSD: cost * 0.7,
+        shippingCostUSD: cost * 0.2,
+        feeCostUSD: cost * 0.1,
+        adCostUSD: 0,
+        profitUSD: totalPrice - cost,
+        status: item.status || 'New',
+      }
+    })
   } catch (error) {
     console.error('Failed to fetch orders:', error)
     return []
