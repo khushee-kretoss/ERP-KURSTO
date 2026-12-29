@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
@@ -103,6 +103,26 @@ export default function ProductsPage() {
   const [showModal, setShowModal] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch('/api/products?page=1&limit=100')
+        const data = await response.json()
+        if (data.success && data.data) {
+          setProducts(data.data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch products:', error)
+        // Keep mock data as fallback
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProducts()
+  }, [])
 
   const calculateBuyCostUSD = (buyPriceINR: number, extraCostUSD: number) => {
     return buyPriceINR / EXCHANGE_RATE + extraCostUSD

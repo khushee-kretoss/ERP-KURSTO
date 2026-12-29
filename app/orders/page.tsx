@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { ChevronRight } from 'lucide-react'
 import OrderDetailModal from '@/components/OrderDetailModal'
 
@@ -116,7 +116,26 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>(mockOrders)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('All')
+  const [loading, setLoading] = useState(true)
 
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const response = await fetch('/api/orders?page=1&limit=100')
+        const data = await response.json()
+        if (data.success && data.data) {
+          setOrders(data.data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch orders:', error)
+        // Keep mock data as fallback
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchOrders()
+  }, [])
 
   const statuses = ['All', 'New', 'Ready to Ship', 'Shipped', 'Delivered', 'Exchange', 'Cancelled']
 
