@@ -27,8 +27,9 @@ async function fetchPricingData() {
     if (infinityResponse.ok) {
       const csv = await infinityResponse.text()
       const lines = csv.trim().split('\n')
+      let infinityCount = 0
       for (let i = 1; i < lines.length; i++) {
-        const cells = lines[i].split(',').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
+        const cells = lines[i].split('\t').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
         if (cells.length >= 4) {
           const productName = cells[1]
           const size = cells[2]
@@ -36,29 +37,39 @@ async function fetchPricingData() {
           if (productName && size && !isNaN(b2bPriceINR)) {
             const key = `${productName}|${size}`
             pricingCache.set(key, b2bPriceINR)
+            infinityCount++
           }
         }
       }
+      console.log(`Infinity sheet loaded: ${infinityCount} products`)
+    } else {
+      console.error('Infinity sheet response not ok:', infinityResponse.status)
     }
 
     // Parse Club (Zinc & Steel) sheet
     if (clubResponse.ok) {
       const csv = await clubResponse.text()
       const lines = csv.trim().split('\n')
+      let clubCount = 0
       for (let i = 1; i < lines.length; i++) {
-        const cells = lines[i].split(',').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
-        if (cells.length >= 4) {
+        const cells = lines[i].split('\t').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
+        if (cells.length >= 6) {
           const productName = cells[1]
-          const size = cells[2]
-          const b2bPriceINR = parseInt(cells[3].replace(/[^\d]/g, ''), 10)
+          const size = cells[4]
+          const b2bPriceINR = parseInt(cells[5].replace(/[^\d]/g, ''), 10)
           if (productName && size && !isNaN(b2bPriceINR)) {
             const key = `${productName}|${size}`
             pricingCache.set(key, b2bPriceINR)
+            clubCount++
           }
         }
       }
+      console.log(`Club sheet loaded: ${clubCount} products`)
+    } else {
+      console.error('Club sheet response not ok:', clubResponse.status)
     }
 
+    console.log(`Total pricing cache: ${pricingCache.size} products`)
     return pricingCache
   } catch (error) {
     console.error('Failed to fetch pricing data from Google Sheets:', error)
@@ -69,7 +80,12 @@ async function fetchPricingData() {
 function getPricingKey(title: string, size: string): number | null {
   if (!pricingCache) return null
   const key = `${title}|${size}`
-  return pricingCache.get(key) || null
+  const result = pricingCache.get(key)
+  if (!result) {
+    // Try partial matching for debugging
+    console.debug(`Price not found for: "${key}"`)
+  }
+  return result || null
 }
 
 export async function fetchKurstoAPI(endpoint: string, params: Record<string, any> = {}) {
