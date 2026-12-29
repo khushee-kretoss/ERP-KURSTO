@@ -116,7 +116,6 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>(mockOrders)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('All')
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -129,8 +128,6 @@ export default function OrdersPage() {
       } catch (error) {
         console.error('Failed to fetch orders:', error)
         // Keep mock data as fallback
-      } finally {
-        setLoading(false)
       }
     }
 

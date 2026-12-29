@@ -90,6 +90,7 @@ interface Product {
   name: string
   finish: string
   size: string
+  source?: string
   buyPriceINR: number
   extraCostUSD: number
   b2bPriceUSD: number
@@ -103,7 +104,7 @@ export default function ProductsPage() {
   const [showModal, setShowModal] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [filterSource, setFilterSource] = useState<string>('All')
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -116,8 +117,6 @@ export default function ProductsPage() {
       } catch (error) {
         console.error('Failed to fetch products:', error)
         // Keep mock data as fallback
-      } finally {
-        setLoading(false)
       }
     }
 
@@ -164,6 +163,17 @@ export default function ProductsPage() {
     setProducts(products.filter(p => p.id !== productId))
   }
 
+  const sources = useMemo(() => {
+    const sourceSet = new Set(products.map(p => p.source).filter((s): s is string => !!s))
+    return ['All', ...Array.from(sourceSet)]
+  }, [products])
+
+  const filteredProducts = useMemo(() => {
+    return filterSource === 'All'
+      ? products
+      : products.filter(p => p.source === filterSource)
+  }, [products, filterSource])
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -197,6 +207,23 @@ export default function ProductsPage() {
         </p>
       </div>
 
+      {/* Source Filter Tabs */}
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+        {sources.map((source) => (
+          <button
+            key={source}
+            onClick={() => setFilterSource(source)}
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-all ${
+              filterSource === source
+                ? 'bg-kursto-primary text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            {source} ({products.filter(p => source === 'All' ? true : p.source === source).length})
+          </button>
+        ))}
+      </div>
+
       {/* Products Table */}
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
@@ -216,8 +243,15 @@ export default function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {products.map((product, index) => {
-                const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
+              {filteredProducts.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="table-td text-center text-slate-500 py-8">
+                    No products found
+                  </td>
+                </tr>
+              ) : (
+                filteredProducts.map((product, index) => {
+                  const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
                 const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
                 const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
                 const profit = calculateProfit(buyCostUSD, product.sellingPriceUSD)
@@ -264,7 +298,8 @@ export default function ProductsPage() {
                     </td>
                   </tr>
                 )
-              })}
+              })
+            )}
             </tbody>
           </table>
         </div>

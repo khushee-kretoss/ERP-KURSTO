@@ -33,6 +33,17 @@ export async function fetchKurstoAPI(endpoint: string, params: Record<string, an
 
 const EXCHANGE_RATE = 88.5
 
+function detectSource(title: string, productType: string): string {
+  const combined = `${title} ${productType}`.toLowerCase()
+  if (combined.includes('brass')) {
+    return 'Infinity'
+  }
+  if (combined.includes('zinc') || combined.includes('ss') || combined.includes('stainless')) {
+    return 'Club'
+  }
+  return 'Other'
+}
+
 export async function getProducts(page = 1, limit = 100) {
   try {
     const data = await fetchKurstoAPI('/products', { page, limit })
@@ -42,12 +53,14 @@ export async function getProducts(page = 1, limit = 100) {
     return products.map((item: any) => {
       const sellingPriceUSD = item.maxPrice || item.minPrice || 0
       const buyPriceINR = Math.round(sellingPriceUSD * EXCHANGE_RATE * 0.5) // Estimate: 50% of selling price
+      const source = detectSource(item.title || '', item.productType || '')
 
       return {
         id: item.id,
         name: item.title,
         finish: 'Polished',
         size: item.productType || '',
+        source,
         buyPriceINR,
         extraCostUSD: 0,
         b2bPriceUSD: sellingPriceUSD * 0.65,
