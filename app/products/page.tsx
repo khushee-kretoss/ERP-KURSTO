@@ -109,9 +109,16 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch('/api/products?page=1&limit=100')
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 5000) // 5 second timeout
+
+        const response = await fetch('/api/products?page=1&limit=100', {
+          signal: controller.signal,
+        })
+        clearTimeout(timeoutId)
+
         const data = await response.json()
-        if (data.success && data.data) {
+        if (data.success && data.data && data.data.length > 0) {
           setProducts(data.data)
         }
       } catch (error) {

@@ -120,9 +120,16 @@ export default function OrdersPage() {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch('/api/orders?page=1&limit=100')
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 5000) // 5 second timeout
+
+        const response = await fetch('/api/orders?page=1&limit=100', {
+          signal: controller.signal,
+        })
+        clearTimeout(timeoutId)
+
         const data = await response.json()
-        if (data.success && data.data) {
+        if (data.success && data.data && data.data.length > 0) {
           setOrders(data.data)
         }
       } catch (error) {
