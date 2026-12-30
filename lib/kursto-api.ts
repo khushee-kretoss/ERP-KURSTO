@@ -195,6 +195,20 @@ export async function getProducts(page = 1, limit = 100) {
       const sellingPriceUSD = item.maxPrice || item.minPrice || 0
       const source = mapCategoryToSource(item.category || 'other')
 
+      // Log image fields to debug
+      if (item.image || item.imageUrl || item.photo || item.photos || item.thumbnail) {
+        console.log(`📸 ${item.title}:`, {
+          image: item.image,
+          imageUrl: item.imageUrl,
+          photo: item.photo,
+          photos: item.photos,
+          thumbnail: item.thumbnail,
+          image_url: item.image_url,
+          featured_image: item.featured_image,
+          src: item.src
+        })
+      }
+
       // Try to get real B2B price from Google Sheets
       let buyPriceINR = getPricingKey(item.title, item.productType)
 
@@ -234,7 +248,7 @@ export async function getProducts(page = 1, limit = 100) {
           gstPercent: 18,
           sellingPriceUSD,
           compareAtPrice: sellingPriceUSD * 2,
-          image: item.image || item.imageUrl,
+          image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
         }
       } else {
         // Product not in sheet - only show selling price
@@ -250,7 +264,7 @@ export async function getProducts(page = 1, limit = 100) {
           gstPercent: 18,
           sellingPriceUSD,
           compareAtPrice: sellingPriceUSD * 2,
-          image: item.image || item.imageUrl,
+          image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
         }
       }
     })
