@@ -62,7 +62,7 @@ async function fetchPricingData() {
         }
       }
       console.log(`Infinity sheet loaded: ${infinityCount} products`)
-    } else {
+    } else if (infinityResponse) {
       console.error('Infinity sheet response not ok:', infinityResponse.status)
     }
 
@@ -90,7 +90,7 @@ async function fetchPricingData() {
         }
       }
       console.log(`Club sheet loaded: ${clubCount} products`)
-    } else {
+    } else if (clubResponse) {
       console.error('Club sheet response not ok:', clubResponse.status)
     }
 
