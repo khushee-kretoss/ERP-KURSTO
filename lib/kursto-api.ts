@@ -73,10 +73,10 @@ async function fetchPricingData() {
       let clubCount = 0
       for (let i = 1; i < lines.length; i++) {
         const cells = lines[i].split('\t').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
-        if (cells.length >= 6) {
+        if (cells.length >= 7) {
           const productName = cells[1]
-          const size = cells[4]
-          const b2bPriceINR = parseInt(cells[5].replace(/[^\d]/g, ''), 10)
+          const size = cells[5]
+          const b2bPriceINR = parseInt(cells[6].replace(/[^\d]/g, ''), 10)
           if (productName && size && !isNaN(b2bPriceINR)) {
             const key = `${productName}|${size}`
             pricingCache.set(key, b2bPriceINR)
