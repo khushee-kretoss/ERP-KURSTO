@@ -34,7 +34,7 @@ function formatSize(size: string): string {
 }
 
 const mockProducts = [
-  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72, productUrl: `${KURSTO_BASE_URL}/aris-linear-knurled-cabinet-handle-96mm` },
+  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72, productUrl: `${KURSTO_BASE_URL}/aris-linear-knurled-cabinet-handle` },
   { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', source: 'Infinity', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
   { id: '3', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', source: 'Infinity', buyPriceINR: 504, extraCostUSD: 0, b2bPriceUSD: 6.43, gstPercent: 18, sellingPriceUSD: 14.43, compareAtPrice: 28.86 },
   { id: '4', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '224264', source: 'Infinity', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
@@ -110,7 +110,7 @@ const mockProducts = [
   { id: '74', name: 'Nova Knurled Brass Towel Holder', finish: 'Polished', size: 'Standard', source: 'Infinity', buyPriceINR: 855, extraCostUSD: 0, b2bPriceUSD: 10.92, gstPercent: 18, sellingPriceUSD: 18.92, compareAtPrice: 37.84 },
   { id: '75', name: 'Calen Brass Wall Hook', finish: 'Polished', size: 'Standard', source: 'Infinity', buyPriceINR: 345, extraCostUSD: 0, b2bPriceUSD: 4.40, gstPercent: 18, sellingPriceUSD: 12.40, compareAtPrice: 24.80 },
   // Club (Stainless Steel) Products
-  { id: '76', name: 'Twist Faceted Stainless Steel Premium Cabinet Pull', finish: 'PVD Gold', size: '96 mm (3.8 in)', source: 'Club', buyPriceINR: 286, extraCostUSD: 0, b2bPriceUSD: 3.55, gstPercent: 18, sellingPriceUSD: 5.99, compareAtPrice: 11.98, productUrl: `${KURSTO_BASE_URL}/twist-faceted-stainless-steel-premium-cabinet-pull-96mm` },
+  { id: '76', name: 'Twist Faceted Stainless Steel Premium Cabinet Pull', finish: 'PVD Gold', size: '96 mm (3.8 in)', source: 'Club', buyPriceINR: 286, extraCostUSD: 0, b2bPriceUSD: 3.55, gstPercent: 18, sellingPriceUSD: 5.99, compareAtPrice: 11.98, productUrl: `${KURSTO_BASE_URL}/twist-faceted-stainless-steel-premium-cabinet-pull` },
   { id: '77', name: 'Twist Faceted Stainless Steel Premium Cabinet Pull', finish: 'PVD Gold', size: '160 mm (6.3 in)', source: 'Club', buyPriceINR: 493, extraCostUSD: 0, b2bPriceUSD: 6.12, gstPercent: 18, sellingPriceUSD: 9.99, compareAtPrice: 19.98 },
   { id: '78', name: 'Twist Faceted Stainless Steel Premium Cabinet Pull', finish: 'PVD Black', size: '96 mm (3.8 in)', source: 'Club', buyPriceINR: 342, extraCostUSD: 0, b2bPriceUSD: 4.25, gstPercent: 18, sellingPriceUSD: 6.99, compareAtPrice: 13.98 },
   { id: '79', name: 'Ripple Scalloped Stainless Steel Premium Cabinet Pull', finish: 'PVD Gold', size: '96 mm (3.8 in)', source: 'Club', buyPriceINR: 326, extraCostUSD: 0, b2bPriceUSD: 4.05, gstPercent: 18, sellingPriceUSD: 6.99, compareAtPrice: 13.98 },
