@@ -175,18 +175,6 @@ export default function ProductsPage() {
     fetchProducts()
   }, [])
 
-  const calculateBuyCostUSD = (buyPriceINR: number, extraCostUSD: number) => {
-    return buyPriceINR / EXCHANGE_RATE + extraCostUSD
-  }
-
-  const calculateProfit = (buyCostUSD: number, sellingPriceUSD: number) => {
-    return sellingPriceUSD - buyCostUSD
-  }
-
-  const calculateMargin = (profit: number, sellingPrice: number) => {
-    if (sellingPrice === 0) return 0
-    return ((profit / sellingPrice) * 100).toFixed(1)
-  }
 
   const handleAddProduct = (newProduct: Omit<Product, 'id'>) => {
     const product: Product = {
