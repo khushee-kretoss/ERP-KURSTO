@@ -314,7 +314,8 @@ export default function ProductsPage() {
               <th className="px-4 py-3 text-left font-semibold text-slate-700">Product Name</th>
               <th className="px-4 py-3 text-left font-semibold text-slate-700">Size</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost (INR)</th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST (INR)</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST ($)</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Price ($)</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Profit ($)</th>
               <th className="px-4 py-3 text-center font-semibold text-slate-700">Margin %</th>
@@ -324,7 +325,7 @@ export default function ProductsPage() {
           <tbody>
             {filteredProducts.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
                   No products found
                 </td>
               </tr>
@@ -357,6 +358,7 @@ export default function ProductsPage() {
                     <td className="px-4 py-3 text-slate-600">{formatSize(product.size)}</td>
                     <td className="px-4 py-3 text-right text-slate-600">₹{product.buyPriceINR}</td>
                     <td className="px-4 py-3 text-right text-slate-600">₹{b2bGstINR}</td>
+                    <td className="px-4 py-3 text-right text-slate-600">${b2bGstUSD.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right font-bold text-kursto-primary">${product.sellingPriceUSD.toFixed(2)}</td>
                     <td className={`px-4 py-3 text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>${profit.toFixed(2)}</td>
                     <td className={`px-4 py-3 text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>{margin}%</td>
