@@ -426,7 +426,7 @@ export default function ProductsPage() {
                 <label className="block text-sm font-semibold text-kursto-text mb-2">Product Name</label>
                 <input
                   type="text"
-                  defaultValue={editingProduct.name}
+                  value={editingProduct.name}
                   onChange={(e) => setEditingProduct({...editingProduct, name: e.target.value})}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
                 />
@@ -435,7 +435,7 @@ export default function ProductsPage() {
                 <label className="block text-sm font-semibold text-kursto-text mb-2">Size</label>
                 <input
                   type="text"
-                  defaultValue={editingProduct.size}
+                  value={editingProduct.size}
                   onChange={(e) => setEditingProduct({...editingProduct, size: e.target.value})}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
                 />
@@ -444,7 +444,7 @@ export default function ProductsPage() {
                 <label className="block text-sm font-semibold text-kursto-text mb-2">B2B Price (INR)</label>
                 <input
                   type="number"
-                  defaultValue={editingProduct.buyPriceINR}
+                  value={editingProduct.buyPriceINR}
                   onChange={(e) => setEditingProduct({...editingProduct, buyPriceINR: parseFloat(e.target.value)})}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
                 />
@@ -453,7 +453,7 @@ export default function ProductsPage() {
                 <label className="block text-sm font-semibold text-kursto-text mb-2">Selling Price (USD)</label>
                 <input
                   type="number"
-                  defaultValue={editingProduct.sellingPriceUSD}
+                  value={editingProduct.sellingPriceUSD}
                   onChange={(e) => setEditingProduct({...editingProduct, sellingPriceUSD: parseFloat(e.target.value)})}
                   step="0.01"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kursto-primary text-sm"
