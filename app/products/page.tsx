@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
+import { Plus, Upload, Edit2, Trash2, Image as ImageIcon } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
+import ProductDetailSidebar from '@/components/ProductDetailSidebar'
 
 const mockProducts = [
   { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72 },
@@ -119,6 +120,8 @@ interface Product {
   gstPercent: number
   sellingPriceUSD: number
   compareAtPrice: number
+  image?: string
+  productUrl?: string
 }
 
 export default function ProductsPage() {
@@ -127,6 +130,8 @@ export default function ProductsPage() {
   const [showImport, setShowImport] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [filterSource, setFilterSource] = useState<string>('All')
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -290,12 +295,23 @@ export default function ProductsPage() {
                 return (
                   <tr
                     key={product.id}
-                    className={`border-b border-slate-200 hover:bg-slate-50 transition-colors ${
+                    onClick={() => {
+                      setSelectedProduct(product)
+                      setIsSidebarOpen(true)
+                    }}
+                    className={`border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer ${
                       isLoss ? 'bg-red-50' : ''
                     }`}
                   >
                     <td className="table-td text-center text-slate-600 font-medium">{index + 1}</td>
-                    <td className="table-td font-semibold text-kursto-text">{product.name}</td>
+                    <td className="table-td font-semibold text-kursto-text flex items-center gap-2">
+                      {product.image ? (
+                        <img src={product.image} alt={product.name} className="w-6 h-6 rounded object-cover" />
+                      ) : (
+                        <ImageIcon className="w-6 h-6 text-slate-300" />
+                      )}
+                      {product.name}
+                    </td>
                     <td className="table-td text-slate-600">{product.size}</td>
                     <td className="table-td text-right font-medium">₹{product.buyPriceINR.toLocaleString()}</td>
                     <td className="table-td text-right font-medium">₹{b2bWithGstINR.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -434,6 +450,13 @@ export default function ProductsPage() {
           onImport={handleImportProducts}
         />
       )}
+
+      {/* Product Detail Sidebar */}
+      <ProductDetailSidebar
+        product={selectedProduct}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
     </div>
   )
 }
