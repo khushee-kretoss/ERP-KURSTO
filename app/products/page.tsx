@@ -295,7 +295,7 @@ export default function ProductsPage() {
             No products found
           </div>
         ) : (
-          Object.entries(groupedProducts).map(([productName, variants], groupIndex) => {
+          Object.entries(groupedProducts).map(([productName, variants]) => {
             const firstVariant = variants[0]
             const isExpanded = expandedProduct === productName
             const b2bGstINR = Math.round(firstVariant.buyPriceINR * 1.18)
