@@ -187,7 +187,11 @@ export default function ProductsPage() {
 
         const data = await response.json()
         if (data.success && data.data && data.data.length > 0) {
-          setProducts(data.data)
+          // Only update if API data has valid pricing (buyPriceINR > 0)
+          const hasValidPricing = data.data.some((p: Product) => p.buyPriceINR > 0)
+          if (hasValidPricing) {
+            setProducts(data.data)
+          }
         }
       } catch (error) {
         console.error('Failed to fetch products:', error)
