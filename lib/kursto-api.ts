@@ -123,9 +123,6 @@ async function fetchCategoryProducts(category: string, page = 1, limit = 100) {
 
 export async function getProducts(page = 1, limit = 100) {
   try {
-    // Fetch pricing data from Google Sheet first
-    await fetchPricingData()
-
     // Fetch products from all categories
     const [brassProducts, zincProducts, steelProducts] = await Promise.all([
       fetchCategoryProducts('brass', page, limit),
@@ -137,67 +134,26 @@ export async function getProducts(page = 1, limit = 100) {
 
     // Transform API response to Product format
     return allProducts.map((item: any) => {
-      const sellingPriceUSD = item.maxPrice || item.minPrice || 0
       const source = mapCategoryToSource(item.category || 'other')
 
+      // Use API-provided B2B pricing (already includes GST calculation)
+      const buyPriceINR = item.b2bPrice || 0
+      const b2bGstUSD = item.b2bGstPriceUsd || 0
+      const sellingPriceUSD = item.sellingPriceUsd || item.maxPrice || item.minPrice || 0
 
-      // Try to get real B2B price from Google Sheets
-      let buyPriceINR = getPricingKey(item.title, item.productType)
-
-      // If not found with productType, try matching by product name only
-      if (buyPriceINR === null) {
-        buyPriceINR = getPricingByName(item.title)
-        if (buyPriceINR !== null) {
-          console.log(`✓ Club product matched by name: "${item.title}" = ₹${buyPriceINR}`)
-        }
-      }
-
-      // If still not found, try with other size formats
-      if (buyPriceINR === null && item.variants && item.variants.length > 0) {
-        for (const variant of item.variants) {
-          buyPriceINR = getPricingKey(item.title, variant.size)
-          if (buyPriceINR !== null) {
-            console.debug(`Found price via variant: ${item.title} | ${variant.size}`)
-            break
-          }
-        }
-      }
-
-      // Only create full pricing if B2B price exists in sheets
-      if (buyPriceINR !== null) {
-        const b2bWithGstINR = Math.round(buyPriceINR * 1.18)
-        const b2bPriceUSD = b2bWithGstINR / EXCHANGE_RATE
-
-        return {
-          id: item.id,
-          name: item.title,
-          finish: 'Polished',
-          size: item.productType || '',
-          source,
-          buyPriceINR,
-          extraCostUSD: 0,
-          b2bPriceUSD,
-          gstPercent: 18,
-          sellingPriceUSD,
-          compareAtPrice: sellingPriceUSD * 2,
-          image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
-        }
-      } else {
-        // Product not in sheet - only show selling price
-        return {
-          id: item.id,
-          name: item.title,
-          finish: 'Polished',
-          size: item.productType || '',
-          source,
-          buyPriceINR: 0,
-          extraCostUSD: 0,
-          b2bPriceUSD: 0,
-          gstPercent: 18,
-          sellingPriceUSD,
-          compareAtPrice: sellingPriceUSD * 2,
-          image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
-        }
+      return {
+        id: item.id,
+        name: item.title,
+        finish: 'Polished',
+        size: item.productType || '',
+        source,
+        buyPriceINR,
+        extraCostUSD: 0,
+        b2bPriceUSD: b2bGstUSD,
+        gstPercent: 18,
+        sellingPriceUSD,
+        compareAtPrice: sellingPriceUSD * 2,
+        image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
       }
     })
   } catch (error) {
