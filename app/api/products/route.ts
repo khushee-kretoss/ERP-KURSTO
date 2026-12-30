@@ -3,7 +3,20 @@ import { getProducts } from '@/lib/kursto-api'
 
 // Mock products fallback
 const mockProducts = [
-  { id: '1', name: 'Sample Product', finish: 'Polished', size: 'Standard', source: 'Infinity', buyPriceINR: 0, extraCostUSD: 0, b2bPriceUSD: 0, gstPercent: 18, sellingPriceUSD: 10, compareAtPrice: 20 },
+  {
+    id: '1',
+    name: 'Sample Product',
+    finish: 'Polished',
+    size: 'Standard',
+    source: 'Infinity',
+    buyPriceINR: 0,
+    extraCostUSD: 0,
+    b2bPriceUSD: 0,
+    gstPercent: 18,
+    sellingPriceUSD: 10,
+    compareAtPrice: 20,
+    image: 'https://cdn.shopify.com/s/files/1/1099/9444/3038/files/placeholder.png'
+  },
 ]
 
 export async function GET(request: NextRequest) {
