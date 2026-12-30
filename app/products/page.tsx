@@ -135,6 +135,7 @@ export default function ProductsPage() {
   const [filterSource, setFilterSource] = useState<string>('All')
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [expandedProduct, setExpandedProduct] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchProducts = async () => {
