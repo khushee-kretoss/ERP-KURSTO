@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Plus, Upload, Edit2, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
@@ -332,8 +332,23 @@ export default function ProductsPage() {
                   const isExpanded = expandedProduct === productName
                   const index = groupIndex
 
+                  // Calculate price range for parent row
+                  const priceRange = variants.length > 0
+                    ? `$${Math.min(...variants.map(v => v.sellingPriceUSD)).toFixed(2)} - $${Math.max(...variants.map(v => v.sellingPriceUSD)).toFixed(2)}`
+                    : '-'
+
+                  // Calculate average margin
+                  const avgMargin = variants.length > 0
+                    ? Math.round(variants.reduce((sum, p) => {
+                        const b2bGst = p.buyPriceINR * 1.18
+                        const costUSD = b2bGst / EXCHANGE_RATE
+                        const profit = p.sellingPriceUSD - costUSD
+                        return sum + (profit / p.sellingPriceUSD * 100)
+                      }, 0) / variants.length)
+                    : 0
+
                   return (
-                    <tbody key={productName}>
+                    <React.Fragment key={productName}>
                       {/* Main Product Row */}
                       <tr
                         onClick={() => setExpandedProduct(isExpanded ? null : productName)}
@@ -349,78 +364,85 @@ export default function ProductsPage() {
                             className="w-12 h-12 rounded object-cover mx-auto border border-slate-200"
                           />
                         </td>
-                        <td className="table-td font-semibold text-kursto-text flex items-center gap-2">
-                          {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                          {productName}
+                        <td className="table-td font-semibold text-kursto-text flex items-center gap-2 cursor-pointer">
+                          {isExpanded ? <ChevronDown className="w-4 h-4 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 flex-shrink-0" />}
+                          <span>{productName}</span>
                         </td>
-                        <td className="table-td text-center text-xs bg-blue-50 text-blue-700 font-medium">
-                          {variants.length} sizes
+                        <td className="table-td text-center text-xs bg-blue-50 text-blue-700 font-medium whitespace-nowrap">
+                          {variants.length} {variants.length === 1 ? 'size' : 'sizes'}
                         </td>
-                        <td colSpan={7}></td>
+                        <td className="table-td text-right text-slate-500">-</td>
+                        <td className="table-td text-right text-slate-500">-</td>
+                        <td className="table-td text-right text-slate-500">-</td>
+                        <td className="table-td text-right font-semibold text-kursto-brown">{priceRange}</td>
+                        <td className="table-td text-right text-slate-500">-</td>
+                        <td className="table-td text-center font-semibold text-slate-700">{avgMargin}%</td>
+                        <td className="table-td text-center">-</td>
                       </tr>
 
                       {/* Expanded Size Rows */}
                       {isExpanded && variants.map((product) => {
-                        const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
-                        const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
-                        const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
-                        const profit = calculateProfit(buyCostUSD, product.sellingPriceUSD)
-                        const margin = calculateMargin(profit, product.sellingPriceUSD)
+                        const b2bGstINR = Math.round(product.buyPriceINR * 1.18)
+                        const b2bGstUSD = b2bGstINR / EXCHANGE_RATE
+                        const profit = product.sellingPriceUSD - b2bGstUSD
+                        const margin = Math.round((profit / product.sellingPriceUSD) * 100)
                         const isLoss = profit < 0
 
                         return (
-                  <tr
-                    key={product.id}
-                    onClick={() => {
-                      setSelectedProduct(product)
-                      setIsSidebarOpen(true)
-                    }}
-                    className={`border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      isLoss ? 'bg-red-50' : ''
-                    }`}
-                  >
-                    <td className="table-td text-center text-slate-600 font-medium">{index + 1}</td>
-                    <td className="table-td text-center">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-12 h-12 rounded object-cover mx-auto border border-slate-200"
-                      />
-                    </td>
-                    <td className="table-td font-semibold text-kursto-text">{product.name}</td>
-                    <td className="table-td text-slate-600">{product.size}</td>
-                    <td className="table-td text-right font-medium">₹{product.buyPriceINR.toLocaleString()}</td>
-                    <td className="table-td text-right font-medium">₹{b2bWithGstINR.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td className="table-td text-right font-semibold text-kursto-brown">${b2bWithGstUSD.toFixed(2)}</td>
-                    <td className="table-td text-right font-bold text-kursto-text">${product.sellingPriceUSD.toFixed(2)}</td>
-                    <td className={`table-td text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>
-                      ${profit.toFixed(2)}
-                    </td>
-                    <td className={`table-td text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>
-                      {margin}%
-                    </td>
-                    <td className="table-td text-center">
-                      <div className="flex justify-center gap-2">
-                        <button
-                          onClick={() => setEditingProduct(product)}
-                          className="p-1 text-kursto-primary hover:bg-amber-50 rounded transition-colors"
-                          title="Edit product"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteProduct(product.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
-                          title="Delete product"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                        </tr>
+                          <tr
+                            key={product.id}
+                            onClick={() => {
+                              setSelectedProduct(product)
+                              setIsSidebarOpen(true)
+                            }}
+                            className={`border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer ${
+                              isLoss ? 'bg-red-50' : ''
+                            }`}
+                          >
+                            <td className="table-td text-center text-slate-600 font-medium"></td>
+                            <td className="table-td text-center"></td>
+                            <td className="table-td text-slate-600 pl-10">{product.name}</td>
+                            <td className="table-td text-slate-600">{product.size}</td>
+                            <td className="table-td text-right font-medium">₹{product.buyPriceINR}</td>
+                            <td className="table-td text-right font-medium">₹{b2bGstINR}</td>
+                            <td className="table-td text-right font-semibold text-kursto-brown">${b2bGstUSD.toFixed(2)}</td>
+                            <td className="table-td text-right font-bold text-kursto-text">${product.sellingPriceUSD.toFixed(2)}</td>
+                            <td className={`table-td text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>
+                              ${profit.toFixed(2)}
+                            </td>
+                            <td className={`table-td text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>
+                              {margin}%
+                            </td>
+                            <td className="table-td text-center">
+                              <div className="flex justify-center gap-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    setEditingProduct(product)
+                                  }}
+                                  className="p-1 text-kursto-primary hover:bg-amber-50 rounded transition-colors"
+                                  title="Edit product"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    if (confirm(`Delete ${product.name}?`)) {
+                                      handleDeleteProduct(product.id)
+                                    }
+                                  }}
+                                  className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                  title="Delete product"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
                         )
                       })}
-                    </tbody>
+                    </React.Fragment>
                   )
                 })
               )}
