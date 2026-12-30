@@ -33,6 +33,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ data: mockProducts, success: false })
     }
 
+    // Log first product to verify image field
+    if (products.length > 0) {
+      console.log('✅ First product with image:', {
+        name: products[0].name,
+        hasImage: !!products[0].image,
+        imageSample: products[0].image ? products[0].image.substring(0, 80) : 'NO IMAGE'
+      })
+    }
+
     return NextResponse.json({ data: products, success: true })
   } catch (error) {
     console.error('API error:', error)
