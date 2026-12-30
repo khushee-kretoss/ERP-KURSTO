@@ -20,22 +20,22 @@ async function fetchPricingData() {
     productNameCache = new Map()
 
     // Fetch both sheets in parallel with timeout
-    const fetchWithTimeout = (url: string, timeout = 5000) => {
-      return Promise.race([
-        fetch(url),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Fetch timeout')), timeout))
-      ])
+    const fetchWithTimeout = async (url: string, timeout = 5000): Promise<Response | null> => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), timeout)
+        const response = await fetch(url, { signal: controller.signal })
+        clearTimeout(timeoutId)
+        return response
+      } catch (e) {
+        console.error(`Fetch failed for ${url}:`, (e as Error).message)
+        return null
+      }
     }
 
     const [infinityResponse, clubResponse] = await Promise.all([
-      fetchWithTimeout(INFINITY_CSV_URL).catch(e => {
-        console.error('Infinity sheet fetch failed:', e.message)
-        return null
-      }),
-      fetchWithTimeout(CLUB_CSV_URL).catch(e => {
-        console.error('Club sheet fetch failed:', e.message)
-        return null
-      }),
+      fetchWithTimeout(INFINITY_CSV_URL),
+      fetchWithTimeout(CLUB_CSV_URL),
     ])
 
     // Parse Infinity (Brass) sheet
