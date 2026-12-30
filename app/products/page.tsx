@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
-import { Plus, Upload, Edit2, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
+import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 import ProductDetailSidebar from '@/components/ProductDetailSidebar'
