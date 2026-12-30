@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
-import { Plus, Upload, Edit2, Trash2 } from 'lucide-react'
+import { Plus, Upload, Edit2 } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 import ProductDetailSidebar from '@/components/ProductDetailSidebar'
@@ -385,18 +385,6 @@ export default function ProductsPage() {
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (confirm(`Delete ${product.name}?`)) {
-                              handleDeleteProduct(product.id)
-                            }
-                          }}
-                          className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
