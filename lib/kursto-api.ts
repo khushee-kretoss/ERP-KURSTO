@@ -19,85 +19,30 @@ async function fetchPricingData() {
     pricingCache = new Map()
     productNameCache = new Map()
 
-    // Fetch both sheets in parallel with timeout
-    const fetchWithTimeout = async (url: string, timeout = 5000): Promise<Response | null> => {
-      try {
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), timeout)
-        const response = await fetch(url, { signal: controller.signal })
-        clearTimeout(timeoutId)
-        return response
-      } catch (e) {
-        console.error(`Fetch failed for ${url}:`, (e as Error).message)
-        return null
-      }
+    // Fetch pricing from local JSON file
+    const response = await fetch('/pricing.json')
+    if (!response.ok) {
+      throw new Error(`Failed to fetch pricing: ${response.status}`)
     }
 
-    const [infinityResponse, clubResponse] = await Promise.all([
-      fetchWithTimeout(INFINITY_CSV_URL),
-      fetchWithTimeout(CLUB_CSV_URL),
-    ])
+    const data = await response.json()
+    const pricing = data.pricing || {}
 
-    // Parse Infinity (Brass) sheet
-    if (infinityResponse && infinityResponse.ok) {
-      const csv = await infinityResponse.text()
-      const lines = csv.trim().split('\n')
-      let infinityCount = 0
-      for (let i = 1; i < lines.length; i++) {
-        const cells = lines[i].split('\t').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
-        if (cells.length >= 4) {
-          const productName = cells[1]
-          const size = cells[2]
-          const b2bPriceINR = parseInt(cells[3].replace(/[^\d]/g, ''), 10)
-          if (productName && size && !isNaN(b2bPriceINR)) {
-            const key = `${productName}|${size}`
-            pricingCache.set(key, b2bPriceINR)
+    // Load pricing into cache
+    Object.entries(pricing).forEach(([key, price]) => {
+      pricingCache!.set(key, price as number)
 
-            // Also store by name only (use first price found)
-            if (!productNameCache!.has(productName)) {
-              productNameCache!.set(productName, b2bPriceINR)
-            }
-            infinityCount++
-          }
-        }
+      // Also extract and cache by product name only
+      const productName = key.split('|')[0]
+      if (productName && !productNameCache!.has(productName)) {
+        productNameCache!.set(productName, price as number)
       }
-      console.log(`Infinity sheet loaded: ${infinityCount} products`)
-    } else if (infinityResponse) {
-      console.error('Infinity sheet response not ok:', infinityResponse.status)
-    }
+    })
 
-    // Parse Club (Zinc & Steel) sheet
-    if (clubResponse && clubResponse.ok) {
-      const csv = await clubResponse.text()
-      const lines = csv.trim().split('\n')
-      let clubCount = 0
-      for (let i = 1; i < lines.length; i++) {
-        const cells = lines[i].split('\t').map(cell => cell.trim().replace(/^"(.*)"$/, '$1'))
-        if (cells.length >= 7) {
-          const productName = cells[1]
-          const size = cells[5]
-          const b2bPriceINR = parseInt(cells[6].replace(/[^\d]/g, ''), 10)
-          if (productName && size && !isNaN(b2bPriceINR)) {
-            const key = `${productName}|${size}`
-            pricingCache.set(key, b2bPriceINR)
-
-            // Also store by name only (use first price found)
-            if (!productNameCache!.has(productName)) {
-              productNameCache!.set(productName, b2bPriceINR)
-            }
-            clubCount++
-          }
-        }
-      }
-      console.log(`Club sheet loaded: ${clubCount} products`)
-    } else if (clubResponse) {
-      console.error('Club sheet response not ok:', clubResponse.status)
-    }
-
-    console.log(`Total pricing cache: ${pricingCache.size} products by size, ${productNameCache!.size} unique products by name`)
+    console.log(`✅ Pricing loaded: ${pricingCache.size} products by size, ${productNameCache!.size} unique products by name`)
     return pricingCache
   } catch (error) {
-    console.error('Failed to fetch pricing data from Google Sheets:', error)
+    console.error('Failed to fetch pricing data:', error)
     return new Map()
   }
 }
