@@ -312,140 +312,94 @@ export default function ProductsPage() {
         ))}
       </div>
 
-      {/* Products Grid */}
-      <div className="space-y-3">
-        {filteredProducts.length === 0 ? (
-          <div className="card text-center py-12 text-slate-500">
-            No products found
-          </div>
-        ) : (
-          Object.entries(groupedProducts).map(([productName, variants]) => {
-            const firstVariant = variants[0]
-            const isExpanded = expandedProduct === productName
-            const b2bGstINR = Math.round(firstVariant.buyPriceINR * 1.18)
-            const b2bGstUSD = b2bGstINR / EXCHANGE_RATE
-            const profit = firstVariant.sellingPriceUSD - b2bGstUSD
-            const margin = Math.round((profit / firstVariant.sellingPriceUSD) * 100)
-            const isLoss = profit < 0
+      {/* Products Table */}
+      <div className="card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-200">
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">S.No.</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">Image</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">Product Name</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-700">Size</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost (INR)</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Price ($)</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">Profit ($)</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">Margin %</th>
+              <th className="px-4 py-3 text-center font-semibold text-slate-700">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredProducts.length === 0 ? (
+              <tr>
+                <td colSpan={10} className="px-4 py-8 text-center text-slate-500">
+                  No products found
+                </td>
+              </tr>
+            ) : (
+              filteredProducts.map((product, index) => {
+                const b2bGstINR = Math.round(product.buyPriceINR * 1.18)
+                const b2bGstUSD = b2bGstINR / EXCHANGE_RATE
+                const profit = product.sellingPriceUSD - b2bGstUSD
+                const margin = Math.round((profit / product.sellingPriceUSD) * 100)
+                const isLoss = profit < 0
 
-            return (
-              <div
-                key={productName}
-                className={`card cursor-pointer transition-all ${isExpanded ? 'ring-2 ring-kursto-primary' : 'hover:shadow-lg'}`}
-              >
-                {/* Header Row - Always Visible */}
-                <div
-                  onClick={() => setExpandedProduct(isExpanded ? null : productName)}
-                  className={`p-4 border-b border-slate-100 flex items-center gap-4 cursor-pointer hover:bg-slate-50 transition-colors ${isLoss ? 'bg-red-50' : ''}`}
-                >
-                  {/* Image */}
-                  <div className="flex-shrink-0">
-                    <img
-                      src={firstVariant.image}
-                      alt={productName}
-                      className="w-20 h-20 rounded-lg object-cover border border-slate-200 bg-slate-50"
-                    />
-                  </div>
-
-                  {/* Product Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      {isExpanded ? <ChevronDown className="w-5 h-5 text-kursto-primary flex-shrink-0" /> : <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />}
-                      <h3 className="text-lg font-semibold text-kursto-text">{productName}</h3>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-slate-600 ml-7">
-                      <span className="inline-block px-2 py-1 bg-blue-50 text-blue-700 font-medium rounded text-xs">
-                        {variants.length} {variants.length === 1 ? 'size' : 'sizes'}
-                      </span>
-                      <span className="text-slate-500">Source: {firstVariant.source}</span>
-                    </div>
-                  </div>
-
-                  {/* Price Info */}
-                  <div className="flex-shrink-0 text-right">
-                    <div className="text-2xl font-bold text-kursto-primary">${firstVariant.sellingPriceUSD.toFixed(2)}</div>
-                    <div className={`text-sm font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>{margin}% margin</div>
-                    <div className="text-xs text-slate-500 mt-1">Cost: ${b2bGstUSD.toFixed(2)}</div>
-                  </div>
-                </div>
-
-                {/* Expanded Content */}
-                {isExpanded && (
-                  <div className="border-t border-slate-100">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="bg-slate-50 border-b border-slate-100">
-                            <th className="px-4 py-3 text-left font-semibold text-slate-700">Size</th>
-                            <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost (INR)</th>
-                            <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + GST</th>
-                            <th className="px-4 py-3 text-right font-semibold text-slate-700">Price ($)</th>
-                            <th className="px-4 py-3 text-right font-semibold text-slate-700">Profit ($)</th>
-                            <th className="px-4 py-3 text-center font-semibold text-slate-700">Margin</th>
-                            <th className="px-4 py-3 text-center font-semibold text-slate-700">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {variants.map((product) => {
-                            const pB2bGstINR = Math.round(product.buyPriceINR * 1.18)
-                            const pB2bGstUSD = pB2bGstINR / EXCHANGE_RATE
-                            const pProfit = product.sellingPriceUSD - pB2bGstUSD
-                            const pMargin = Math.round((pProfit / product.sellingPriceUSD) * 100)
-                            const pIsLoss = pProfit < 0
-
-                            return (
-                              <tr
-                                key={product.id}
-                                onClick={() => {
-                                  setSelectedProduct(product)
-                                  setIsSidebarOpen(true)
-                                }}
-                                className={`border-b border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer ${pIsLoss ? 'bg-red-50' : ''}`}
-                              >
-                                <td className="px-4 py-3 font-semibold text-kursto-text">{formatSize(product.size)}</td>
-                                <td className="px-4 py-3 text-right text-slate-600">₹{product.buyPriceINR}</td>
-                                <td className="px-4 py-3 text-right text-slate-600">₹{pB2bGstINR}</td>
-                                <td className="px-4 py-3 text-right font-bold text-kursto-primary">${product.sellingPriceUSD.toFixed(2)}</td>
-                                <td className={`px-4 py-3 text-right font-bold ${pIsLoss ? 'text-loss' : 'text-profit'}`}>${pProfit.toFixed(2)}</td>
-                                <td className={`px-4 py-3 text-center font-semibold ${pIsLoss ? 'text-loss' : 'text-profit'}`}>{pMargin}%</td>
-                                <td className="px-4 py-3 text-center">
-                                  <div className="flex items-center justify-center gap-2">
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        setEditingProduct(product)
-                                      }}
-                                      className="p-1.5 text-kursto-primary hover:bg-amber-50 rounded transition-colors"
-                                      title="Edit"
-                                    >
-                                      <Edit2 className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        if (confirm(`Delete ${product.name} - ${formatSize(product.size)}?`)) {
-                                          handleDeleteProduct(product.id)
-                                        }
-                                      }}
-                                      className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                                      title="Delete"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )
-          })
-        )}
+                return (
+                  <tr
+                    key={product.id}
+                    onClick={() => {
+                      setSelectedProduct(product)
+                      setIsSidebarOpen(true)
+                    }}
+                    className={`border-b border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer ${isLoss ? 'bg-red-50' : ''}`}
+                  >
+                    <td className="px-4 py-3 text-center text-slate-600">{index + 1}</td>
+                    <td className="px-4 py-3 text-center">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-10 h-10 rounded object-cover mx-auto"
+                      />
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-kursto-text">{product.name}</td>
+                    <td className="px-4 py-3 text-slate-600">{formatSize(product.size)}</td>
+                    <td className="px-4 py-3 text-right text-slate-600">₹{product.buyPriceINR}</td>
+                    <td className="px-4 py-3 text-right text-slate-600">₹{b2bGstINR}</td>
+                    <td className="px-4 py-3 text-right font-bold text-kursto-primary">${product.sellingPriceUSD.toFixed(2)}</td>
+                    <td className={`px-4 py-3 text-right font-bold ${isLoss ? 'text-loss' : 'text-profit'}`}>${profit.toFixed(2)}</td>
+                    <td className={`px-4 py-3 text-center font-semibold ${isLoss ? 'text-loss' : 'text-profit'}`}>{margin}%</td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setEditingProduct(product)
+                          }}
+                          className="p-1.5 text-kursto-primary hover:bg-amber-50 rounded transition-colors"
+                          title="Edit"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            if (confirm(`Delete ${product.name}?`)) {
+                              handleDeleteProduct(product.id)
+                            }
+                          }}
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
+            )}
+          </tbody>
+        </table>
       </div>
 
 
