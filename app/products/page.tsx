@@ -332,8 +332,8 @@ export default function ProductsPage() {
               filteredProducts.map((product, index) => {
                 const b2bGstINR = product.b2bGstPriceINR
                 const b2bGstUSD = product.b2bPriceUSD
-                const profit = product.sellingPriceUSD - b2bGstUSD
-                const margin = Math.round((profit / product.sellingPriceUSD) * 100)
+                const profit = Math.round((product.sellingPriceUSD - b2bGstUSD) * 100) / 100
+                const margin = product.sellingPriceUSD > 0 ? Math.round((profit / product.sellingPriceUSD) * 100) : 0
                 const isLoss = profit < 0
 
                 return (

@@ -132,31 +132,22 @@ export async function getProducts(page = 1, limit = 100) {
 
     const allProducts = [...brassProducts, ...zincProducts, ...steelProducts]
 
-    // Transform API response to Product format
-    return allProducts.map((item: any) => {
-      const source = mapCategoryToSource(item.category || 'other')
-
-      // Use API-provided B2B pricing (already includes GST calculation)
-      const buyPriceINR = item.b2bPrice || 0
-      const b2bGstUSD = item.b2bGstPriceUsd || 0
-      const sellingPriceUSD = item.sellingPriceUsd || item.maxPrice || item.minPrice || 0
-
-      return {
-        id: item.id,
-        name: item.title,
-        finish: 'Polished',
-        size: item.productType || '',
-        source,
-        buyPriceINR,
-        b2bGstPriceINR: Math.round(item.b2bGstPrice || 0),
-        extraCostUSD: 0,
-        b2bPriceUSD: b2bGstUSD,
-        gstPercent: 18,
-        sellingPriceUSD,
-        compareAtPrice: sellingPriceUSD * 2,
-        image: item.image || item.imageUrl || item.image_url || item.photo || (item.photos && item.photos[0]) || item.thumbnail || item.src || item.featured_image,
-      }
-    })
+    // Map API response directly to Product format
+    return allProducts.map((item: any) => ({
+      id: item.id,
+      name: item.title,
+      finish: 'Polished',
+      size: item.productType || '',
+      source: mapCategoryToSource(item.category || 'other'),
+      buyPriceINR: item.b2bPrice || 0,
+      b2bGstPriceINR: item.b2bGstPrice || 0,
+      extraCostUSD: 0,
+      b2bPriceUSD: item.b2bGstPriceUsd || 0,
+      gstPercent: 18,
+      sellingPriceUSD: item.sellingPriceUsd || 0,
+      compareAtPrice: (item.sellingPriceUsd || 0) * 2,
+      image: item.image,
+    }))
   } catch (error) {
     console.error('Failed to fetch products:', error)
     return []
