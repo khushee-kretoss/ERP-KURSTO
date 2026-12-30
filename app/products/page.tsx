@@ -9,6 +9,26 @@ import ProductDetailSidebar from '@/components/ProductDetailSidebar'
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%23e5e7eb%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%239ca3af%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'
 const KURSTO_BASE_URL = 'https://kursto.com/products'
 
+// Format size like "96136" to "96 mm c/c - 136 mm L"
+function formatSize(size: string): string {
+  if (!size) return '-'
+
+  // If already formatted (contains mm, in, etc), return as is
+  if (size.includes('mm') || size.includes('in') || size.includes('Standard')) {
+    return size
+  }
+
+  // Parse numeric sizes like "96136" → "96 mm c/c - 136 mm L"
+  const match = size.match(/^(\d+)(\d+)$/)
+  if (match) {
+    const spacing = match[1]
+    const length = match[2]
+    return `${spacing} mm c/c - ${length} mm L`
+  }
+
+  return size
+}
+
 const mockProducts = [
   { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72, image: PLACEHOLDER_IMAGE, productUrl: `${KURSTO_BASE_URL}/aris-linear-knurled-cabinet-handle-96mm` },
   { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', source: 'Infinity', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
@@ -366,7 +386,7 @@ export default function ProductsPage() {
                           className={`flex items-center gap-3 p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer ${pIsLoss ? 'bg-red-50' : ''}`}
                         >
                           <div className="flex-1 min-w-0">
-                            <div className="text-sm font-semibold text-kursto-text">{product.size}</div>
+                            <div className="text-sm font-semibold text-kursto-text">{formatSize(product.size)}</div>
                             <div className="text-xs text-slate-500">₹{product.buyPriceINR} → ₹{pB2bGstINR}</div>
                           </div>
                           <div className="text-right flex-shrink-0">
