@@ -349,7 +349,7 @@ export default function ProductsPage() {
                 {isExpanded && (
                   <div className="p-4 space-y-3">
                     <div className="text-sm font-semibold text-slate-700 mb-3">All Sizes</div>
-                    {variants.map((product, idx) => {
+                    {variants.map((product) => {
                       const pB2bGstINR = Math.round(product.buyPriceINR * 1.18)
                       const pB2bGstUSD = pB2bGstINR / EXCHANGE_RATE
                       const pProfit = product.sellingPriceUSD - pB2bGstUSD
