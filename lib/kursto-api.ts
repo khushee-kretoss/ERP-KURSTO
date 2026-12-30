@@ -195,19 +195,6 @@ export async function getProducts(page = 1, limit = 100) {
       const sellingPriceUSD = item.maxPrice || item.minPrice || 0
       const source = mapCategoryToSource(item.category || 'other')
 
-      // Log image fields to debug
-      if (item.image || item.imageUrl || item.photo || item.photos || item.thumbnail) {
-        console.log(`📸 ${item.title}:`, {
-          image: item.image,
-          imageUrl: item.imageUrl,
-          photo: item.photo,
-          photos: item.photos,
-          thumbnail: item.thumbnail,
-          image_url: item.image_url,
-          featured_image: item.featured_image,
-          src: item.src
-        })
-      }
 
       // Try to get real B2B price from Google Sheets
       let buyPriceINR = getPricingKey(item.title, item.productType)
