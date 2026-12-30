@@ -173,7 +173,6 @@ export default function ProductsPage() {
   const [filterSource, setFilterSource] = useState<string>('All')
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-  const [expandedProduct, setExpandedProduct] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -253,15 +252,6 @@ export default function ProductsPage() {
   }, [products, filterSource])
 
   // Group products by name for expandable rows
-  const groupedProducts = useMemo(() => {
-    const groups: Record<string, Product[]> = {}
-    filteredProducts.forEach(p => {
-      if (!groups[p.name]) groups[p.name] = []
-      groups[p.name].push(p)
-    })
-    return groups
-  }, [filteredProducts])
-
   return (
     <div className="p-8">
       {/* Header */}
