@@ -6,8 +6,10 @@ import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 import ProductDetailSidebar from '@/components/ProductDetailSidebar'
 
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%23e5e7eb%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%239ca3af%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'
+
 const mockProducts = [
-  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72 },
+  { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72, image: PLACEHOLDER_IMAGE },
   { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', source: 'Infinity', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
   { id: '3', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '160200', source: 'Infinity', buyPriceINR: 504, extraCostUSD: 0, b2bPriceUSD: 6.43, gstPercent: 18, sellingPriceUSD: 14.43, compareAtPrice: 28.86 },
   { id: '4', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '224264', source: 'Infinity', buyPriceINR: 624, extraCostUSD: 0, b2bPriceUSD: 7.97, gstPercent: 18, sellingPriceUSD: 15.97, compareAtPrice: 31.94 },
@@ -203,9 +205,15 @@ export default function ProductsPage() {
   }, [products])
 
   const filteredProducts = useMemo(() => {
-    return filterSource === 'All'
+    const filtered = filterSource === 'All'
       ? products
       : products.filter(p => p.source === filterSource)
+
+    // Ensure all products have images
+    return filtered.map(p => ({
+      ...p,
+      image: p.image || PLACEHOLDER_IMAGE
+    }))
   }, [products, filterSource])
 
   return (
@@ -265,6 +273,7 @@ export default function ProductsPage() {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
                 <th className="table-th text-center">S.No.</th>
+                <th className="table-th text-center w-16">Image</th>
                 <th className="table-th">Product Name</th>
                 <th className="table-th">Size</th>
                 <th className="table-th text-right">B2B Price (INR)</th>
@@ -279,7 +288,7 @@ export default function ProductsPage() {
             <tbody>
               {filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="table-td text-center text-slate-500 py-8">
+                  <td colSpan={11} className="table-td text-center text-slate-500 py-8">
                     No products found
                   </td>
                 </tr>
@@ -304,14 +313,14 @@ export default function ProductsPage() {
                     }`}
                   >
                     <td className="table-td text-center text-slate-600 font-medium">{index + 1}</td>
-                    <td className="table-td font-semibold text-kursto-text flex items-center gap-2">
-                      {product.image ? (
-                        <img src={product.image} alt={product.name} className="w-6 h-6 rounded object-cover" />
-                      ) : (
-                        <ImageIcon className="w-6 h-6 text-slate-300" />
-                      )}
-                      {product.name}
+                    <td className="table-td text-center">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-12 h-12 rounded object-cover mx-auto border border-slate-200"
+                      />
                     </td>
+                    <td className="table-td font-semibold text-kursto-text">{product.name}</td>
                     <td className="table-td text-slate-600">{product.size}</td>
                     <td className="table-td text-right font-medium">₹{product.buyPriceINR.toLocaleString()}</td>
                     <td className="table-td text-right font-medium">₹{b2bWithGstINR.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
