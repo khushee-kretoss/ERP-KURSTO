@@ -6,15 +6,10 @@ import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 import ProductDetailSidebar from '@/components/ProductDetailSidebar'
 
-function getPlaceholderImage(productName: string): string {
-  // Generate a colored placeholder with product initial
-  const colors = ['A030', 'C046', 'E845', 'F97316', '06B6D4', '8B5CF6']
-  const hash = productName.charCodeAt(0) + productName.length
-  const colorIndex = hash % colors.length
-  const color = colors[colorIndex]
-  const initial = productName.charAt(0).toUpperCase()
+const PLACEHOLDER = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23e5e7eb%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%239ca3af%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'
 
-  return `data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23${color}%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2280%22 font-weight=%22bold%22 fill=%22%23fff%22 text-anchor=%22middle%22 dy=%22.3em%22%3E${initial}%3C/text%3E%3C/svg%3E`
+function getPlaceholderImage(): string {
+  return PLACEHOLDER
 }
 const KURSTO_BASE_URL = 'https://kursto.com/products'
 
@@ -251,7 +246,7 @@ export default function ProductsPage() {
 
       return {
         ...p,
-        image: p.image || getPlaceholderImage(p.name),
+        image: p.image || getPlaceholderImage(),
         productUrl: p.productUrl || `${KURSTO_BASE_URL}/${productSlug}`
       }
     })
