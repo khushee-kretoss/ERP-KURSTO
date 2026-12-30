@@ -9,18 +9,6 @@ import ProductDetailSidebar from '@/components/ProductDetailSidebar'
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%23e5e7eb%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%239ca3af%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'
 const KURSTO_BASE_URL = 'https://kursto.com/products'
 
-function generateImageUrl(productName: string, source: string): string {
-  const slug = productName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-
-  if (source === 'Club') {
-    return `https://cdn.shopify.com/s/files/1/0564/1341/4262/products/${slug}.jpg`
-  }
-  return `https://cdn.shopify.com/s/files/1/0564/1341/4262/products/${slug}.jpg`
-}
-
 const mockProducts = [
   { id: '1', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '96136', source: 'Infinity', buyPriceINR: 381, extraCostUSD: 0, b2bPriceUSD: 4.86, gstPercent: 18, sellingPriceUSD: 12.86, compareAtPrice: 25.72, image: PLACEHOLDER_IMAGE, productUrl: `${KURSTO_BASE_URL}/aris-linear-knurled-cabinet-handle-96mm` },
   { id: '2', name: 'Aris Linear Knurled Cabinet Handle', finish: 'Polished', size: '128168', source: 'Infinity', buyPriceINR: 432, extraCostUSD: 0, b2bPriceUSD: 5.52, gstPercent: 18, sellingPriceUSD: 13.52, compareAtPrice: 27.04 },
@@ -246,7 +234,7 @@ export default function ProductsPage() {
 
       return {
         ...p,
-        image: p.image || generateImageUrl(p.name, p.source || 'Other') || PLACEHOLDER_IMAGE,
+        image: p.image || PLACEHOLDER_IMAGE,
         productUrl: p.productUrl || `${KURSTO_BASE_URL}/${productSlug}`
       }
     })
