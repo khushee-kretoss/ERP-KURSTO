@@ -360,7 +360,7 @@ export default function ProductsPage() {
                       </tr>
 
                       {/* Expanded Size Rows */}
-                      {isExpanded && variants.map((product, sizeIndex) => {
+                      {isExpanded && variants.map((product) => {
                         const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
                         const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
                         const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
