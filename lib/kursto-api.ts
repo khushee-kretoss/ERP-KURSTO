@@ -148,6 +148,7 @@ export async function getProducts(page = 1, limit = 100) {
         size: item.productType || '',
         source,
         buyPriceINR,
+        b2bGstPriceINR: Math.round(item.b2bGstPrice || 0),
         extraCostUSD: 0,
         b2bPriceUSD: b2bGstUSD,
         gstPercent: 18,

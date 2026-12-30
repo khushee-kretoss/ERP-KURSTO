@@ -156,6 +156,7 @@ interface Product {
   size: string
   source?: string
   buyPriceINR: number
+  b2bGstPriceINR: number
   extraCostUSD: number
   b2bPriceUSD: number
   gstPercent: number
@@ -329,8 +330,8 @@ export default function ProductsPage() {
               </tr>
             ) : (
               filteredProducts.map((product, index) => {
-                const b2bGstINR = Math.round(product.buyPriceINR * 1.18)
-                const b2bGstUSD = b2bGstINR / EXCHANGE_RATE
+                const b2bGstINR = product.b2bGstPriceINR
+                const b2bGstUSD = product.b2bPriceUSD
                 const profit = product.sellingPriceUSD - b2bGstUSD
                 const margin = Math.round((profit / product.sellingPriceUSD) * 100)
                 const isLoss = profit < 0
