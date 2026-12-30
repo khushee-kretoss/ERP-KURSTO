@@ -29,7 +29,6 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="p-6 border-b border-slate-200">
         <div className="font-racing text-3xl bg-gradient-to-r from-kursto-primary to-kursto-accent bg-clip-text text-transparent">KURSTO</div>
-        <p className="text-xs text-slate-500 mt-1">Dashboard</p>
       </div>
 
       {/* Navigation */}
