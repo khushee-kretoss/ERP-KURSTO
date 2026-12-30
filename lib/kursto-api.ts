@@ -234,6 +234,7 @@ export async function getProducts(page = 1, limit = 100) {
           gstPercent: 18,
           sellingPriceUSD,
           compareAtPrice: sellingPriceUSD * 2,
+          image: item.image || item.imageUrl,
         }
       } else {
         // Product not in sheet - only show selling price
@@ -249,6 +250,7 @@ export async function getProducts(page = 1, limit = 100) {
           gstPercent: 18,
           sellingPriceUSD,
           compareAtPrice: sellingPriceUSD * 2,
+          image: item.image || item.imageUrl,
         }
       }
     })
