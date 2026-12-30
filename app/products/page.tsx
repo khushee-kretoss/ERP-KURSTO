@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { Plus, Upload, Edit2, Trash2, Image as ImageIcon } from 'lucide-react'
+import { Plus, Upload, Edit2, Trash2, Image as ImageIcon, ChevronDown, ChevronRight } from 'lucide-react'
 import AddProductModal from '@/components/AddProductModal'
 import ImportSheetModal from '@/components/ImportSheetModal'
 import ProductDetailSidebar from '@/components/ProductDetailSidebar'
@@ -240,6 +240,16 @@ export default function ProductsPage() {
     })
   }, [products, filterSource])
 
+  // Group products by name for expandable rows
+  const groupedProducts = useMemo(() => {
+    const groups: Record<string, Product[]> = {}
+    filteredProducts.forEach(p => {
+      if (!groups[p.name]) groups[p.name] = []
+      groups[p.name].push(p)
+    })
+    return groups
+  }, [filteredProducts])
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -317,15 +327,48 @@ export default function ProductsPage() {
                   </td>
                 </tr>
               ) : (
-                filteredProducts.map((product, index) => {
-                  const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
-                const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
-                const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
-                const profit = calculateProfit(buyCostUSD, product.sellingPriceUSD)
-                const margin = calculateMargin(profit, product.sellingPriceUSD)
-                const isLoss = profit < 0
+                Object.entries(groupedProducts).map(([productName, variants], groupIndex) => {
+                  const firstVariant = variants[0]
+                  const isExpanded = expandedProduct === productName
+                  const index = groupIndex
 
-                return (
+                  return (
+                    <tbody key={productName}>
+                      {/* Main Product Row */}
+                      <tr
+                        onClick={() => setExpandedProduct(isExpanded ? null : productName)}
+                        className={`border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer ${
+                          firstVariant.buyPriceINR * 1.18 / EXCHANGE_RATE > firstVariant.sellingPriceUSD ? 'bg-red-50' : ''
+                        }`}
+                      >
+                        <td className="table-td text-center text-slate-600 font-medium">{index + 1}</td>
+                        <td className="table-td text-center">
+                          <img
+                            src={firstVariant.image}
+                            alt={firstVariant.name}
+                            className="w-12 h-12 rounded object-cover mx-auto border border-slate-200"
+                          />
+                        </td>
+                        <td className="table-td font-semibold text-kursto-text flex items-center gap-2">
+                          {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                          {productName}
+                        </td>
+                        <td className="table-td text-center text-xs bg-blue-50 text-blue-700 font-medium">
+                          {variants.length} sizes
+                        </td>
+                        <td colSpan={7}></td>
+                      </tr>
+
+                      {/* Expanded Size Rows */}
+                      {isExpanded && variants.map((product, sizeIndex) => {
+                        const buyCostUSD = calculateBuyCostUSD(product.buyPriceINR, product.extraCostUSD)
+                        const b2bWithGstINR = Math.round(product.buyPriceINR * 1.18 * 100) / 100
+                        const b2bWithGstUSD = Math.round((b2bWithGstINR / EXCHANGE_RATE) * 100) / 100
+                        const profit = calculateProfit(buyCostUSD, product.sellingPriceUSD)
+                        const margin = calculateMargin(profit, product.sellingPriceUSD)
+                        const isLoss = profit < 0
+
+                        return (
                   <tr
                     key={product.id}
                     onClick={() => {
@@ -374,10 +417,13 @@ export default function ProductsPage() {
                         </button>
                       </div>
                     </td>
-                  </tr>
-                )
-              })
-            )}
+                        </tr>
+                        )
+                      })}
+                    </tbody>
+                  )
+                })
+              )}
             </tbody>
           </table>
         </div>
