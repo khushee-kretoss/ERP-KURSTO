@@ -238,8 +238,8 @@ export default function ProductsPage() {
       ? products
       : products.filter(p => p.source === filterSource)
 
-    // Ensure all products have images and URLs
-    return filtered.map(p => {
+    // Map to include images and URLs
+    const mapped = filtered.map(p => {
       const productSlug = p.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
@@ -250,6 +250,18 @@ export default function ProductsPage() {
         image: p.image || getPlaceholderImage(),
         productUrl: p.productUrl || `${KURSTO_BASE_URL}/${productSlug}`
       }
+    })
+
+    // Sort: products with price first (alphabetically), then products without price
+    return mapped.sort((a, b) => {
+      const aHasPrice = a.buyPriceINR > 0
+      const bHasPrice = b.buyPriceINR > 0
+
+      if (aHasPrice && !bHasPrice) return -1
+      if (!aHasPrice && bHasPrice) return 1
+
+      // Both have price or both don't - sort alphabetically
+      return a.name.localeCompare(b.name)
     })
   }, [products, filterSource])
 
