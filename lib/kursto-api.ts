@@ -85,8 +85,7 @@ export async function getProducts(page = 1, limit = 100) {
         sellingPriceUSD: item.sellingPriceUsd || 0,
         compareAtPrice: (item.sellingPriceUsd || 0) * 2,
         image: item.image,
-      }
-    })
+      }))
   } catch (error) {
     console.error('Failed to fetch products:', error)
     return []
