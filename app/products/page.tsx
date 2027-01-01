@@ -224,10 +224,6 @@ export default function ProductsPage() {
     setEditingProduct(null)
   }
 
-  const handleDeleteProduct = (productId: string) => {
-    setProducts(products.filter(p => p.id !== productId))
-  }
-
   const sources = useMemo(() => {
     const sourceSet = new Set(products.map(p => p.source).filter((s): s is string => !!s))
     return ['All', ...Array.from(sourceSet)]
