@@ -37,8 +37,6 @@ export async function fetchKurstoAPI(endpoint: string, params: Record<string, an
   }
 }
 
-const EXCHANGE_RATE = 88.5
-
 function mapCategoryToSource(category: string): string {
   if (category === 'brass') {
     return 'Infinity'
