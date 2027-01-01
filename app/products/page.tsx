@@ -322,8 +322,8 @@ export default function ProductsPage() {
               <th className="px-4 py-3 text-left font-semibold text-slate-700">Product Name</th>
               <th className="px-4 py-3 text-left font-semibold text-slate-700">Size</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost (INR)</th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST (INR)</th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-700">Cost + 18% GST ($)</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">With GST</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-700">With GST($)</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Price ($)</th>
               <th className="px-4 py-3 text-right font-semibold text-slate-700">Profit ($)</th>
               <th className="px-4 py-3 text-center font-semibold text-slate-700">Margin %</th>
