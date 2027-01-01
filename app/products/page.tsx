@@ -156,7 +156,7 @@ interface Product {
   size: string
   source?: string
   buyPriceINR: number
-  b2bGstPriceINR: number
+  b2bGstPriceINR?: number
   extraCostUSD: number
   b2bPriceUSD: number
   gstPercent: number
