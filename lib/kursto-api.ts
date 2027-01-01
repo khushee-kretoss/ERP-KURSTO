@@ -1,68 +1,6 @@
 const API_URL = process.env.KURSTO_API_URL
 const API_KEY = process.env.KURSTO_API_KEY
 
-// Google Sheets CSV export URLs for B2B pricing
-const INFINITY_SHEET_ID = '170_-b_vUamW9dbLMtGtA057Bg321X_Q4igoUyiqq-mY' // Brass
-const CLUB_SHEET_ID = '1XPXv_kLCdaVESZpGMKG1TGR-n2ENFJDhnBWLYzSFc14' // Zinc & Steel
-
-const INFINITY_CSV_URL = `https://docs.google.com/spreadsheets/d/${INFINITY_SHEET_ID}/export?format=csv&gid=0`
-const CLUB_CSV_URL = `https://docs.google.com/spreadsheets/d/${CLUB_SHEET_ID}/export?format=csv&gid=0`
-
-// Cache for pricing data
-let pricingCache: Map<string, number> | null = null
-let productNameCache: Map<string, number> | null = null // Cache by product name only
-
-async function fetchPricingData() {
-  if (pricingCache) return pricingCache
-
-  try {
-    pricingCache = new Map()
-    productNameCache = new Map()
-
-    // Fetch pricing from local JSON file
-    const response = await fetch('/pricing.json')
-    if (!response.ok) {
-      throw new Error(`Failed to fetch pricing: ${response.status}`)
-    }
-
-    const data = await response.json()
-    const pricing = data.pricing || {}
-
-    // Load pricing into cache
-    Object.entries(pricing).forEach(([key, price]) => {
-      pricingCache!.set(key, price as number)
-
-      // Also extract and cache by product name only
-      const productName = key.split('|')[0]
-      if (productName && !productNameCache!.has(productName)) {
-        productNameCache!.set(productName, price as number)
-      }
-    })
-
-    console.log(`✅ Pricing loaded: ${pricingCache.size} products by size, ${productNameCache!.size} unique products by name`)
-    return pricingCache
-  } catch (error) {
-    console.error('Failed to fetch pricing data:', error)
-    return new Map()
-  }
-}
-
-function getPricingKey(title: string, size: string): number | null {
-  if (!pricingCache) return null
-  const key = `${title}|${size}`
-  const result = pricingCache.get(key)
-  if (!result) {
-    // Try partial matching for debugging
-    console.debug(`Price not found for: "${key}"`)
-  }
-  return result || null
-}
-
-function getPricingByName(title: string): number | null {
-  if (!productNameCache) return null
-  return productNameCache.get(title) || null
-}
-
 export async function fetchKurstoAPI(endpoint: string, params: Record<string, any> = {}) {
   if (!API_URL || !API_KEY) {
     throw new Error('Kursto API credentials not configured')
@@ -133,17 +71,7 @@ export async function getProducts(page = 1, limit = 100) {
     const allProducts = [...brassProducts, ...zincProducts, ...steelProducts]
 
     // Map API response directly to Product format
-    return allProducts.map((item: any) => {
-      if (item.b2bPrice) {
-        console.log('✅ Product with pricing:', {
-          name: item.title,
-          b2bPrice: item.b2bPrice,
-          b2bGstPrice: item.b2bGstPrice,
-          b2bGstPriceUsd: item.b2bGstPriceUsd,
-          sellingPriceUsd: item.sellingPriceUsd,
-        })
-      }
-      return {
+    return allProducts.map((item: any) => ({
         id: item.id,
         name: item.title,
         finish: 'Polished',
